@@ -86,6 +86,7 @@ src/
 assets/
   audio/                     背景音乐(bgm.mp3)、粤剧唱词与广州俚语语音
   video/                     大院戏台粤剧赏析视频(opera_clip.mp4)
+  cards/                     9 张岭南文化信息卡实绘图片
   models/  textures/  env/   现成素材(由 tools/assets.mjs 生成)
   portraits/                 人物立绘(由 tools/portraits.py 生成)
   CREDITS.md                 素材来源

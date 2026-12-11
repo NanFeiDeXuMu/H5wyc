@@ -1,6 +1,12 @@
 // 任务、收集卡和图鉴的文案。卡片中英文说明取自需求文档,粤语为初稿,待校对。
 import { POIS } from './data.js';
 
+// 九张文化卡片实绘图片:assets/cards/<id>.jpg
+export const CARD_IMGS = Object.fromEntries(
+  Object.entries(import.meta.glob('../assets/cards/*.{jpg,webp,png}', { eager: true, query: '?url', import: 'default' }))
+    .map(([p, url]) => [p.split('/').pop().replace(/\.[^.]+$/, ''), url])
+);
+
 const L = (zh, en, yue) => ({ zh, en, yue });
 // 七张卡的说明和场景里对应查看点的说明是同一段文字,直接共用(改 data.js 的 POIS 即可两边同步)
 const P = Object.fromEntries(POIS.map((p) => [p.id, p.body]));
@@ -49,7 +55,7 @@ export const CARD_STR = {
   album: L('图鉴', 'Album', '图鉴'),
   albumTitle: L('岭南文化图鉴', 'Lingnan Culture Album', '岭南文化图鉴'),
   got: L('获得文化卡片', 'New culture card', '攞到文化卡片'),
-  flipTip: L('点卡片翻面,看说明', 'Click the card to flip it and read more', '点张卡翻转,睇说明'),
+  flipTip: L('点卡片翻面,看三语说明', 'Click the card to flip for trilingual text', '点张卡翻转,睇三语说明'),
   take: L('收下', 'Keep it', '收起'),
   close: L('关闭', 'Close', '关闭'),
   locked: L('还没收集到', 'Not collected yet', '仲未收集到'),

@@ -3,7 +3,7 @@
 import { tr, setLang, getLang, onLang } from './i18n.js';
 import { STR } from './data.js';
 import { SLANG, SLANG_STR } from './npcs.js';
-import { CARDS, CARD_STR } from './cards.js';
+import { CARDS, CARD_STR, CARD_IMGS } from './cards.js';
 import { ART } from './art.js';
 import { GAMES } from './games.js';
 import { sfx, bgm, voice, VIDEO } from './sfx.js';
@@ -580,17 +580,18 @@ export const ui = {
     const grid = $('#albumGrid');
     grid.innerHTML = CARDS.map((c) => {
       const has = collected.has(c.id);
+      const img = CARD_IMGS[c.id];
       if (has) {
         return `
           <button class="album-card" data-cid="${c.id}" type="button">
-            <div class="album-card-art">${ART[c.id]}</div>
+            <div class="album-card-thumb">${img ? `<img src="${img}" alt="">` : ART[c.id]}</div>
             <div class="album-card-name">${tr(c.name)}</div>
           </button>
         `;
       }
       return `
         <div class="album-card locked">
-          <div class="album-card-art">${ART[c.id]}<span class="album-q">?</span></div>
+          <div class="album-card-thumb locked-slot">${ART[c.id]}<span class="album-q">?</span></div>
           <div class="album-card-name">${tr(CARD_STR.locked)}</div>
         </div>
       `;
@@ -646,9 +647,13 @@ export const ui = {
   _renderCard() {
     if (!cardView) return;
     const { card, mode } = cardView;
+    const img = CARD_IMGS[card.id];
+    const front = $('#flipCard .flip-front');
+    front.classList.toggle('has-img', !!img);
     $('#cardBanner').textContent = mode === 'reward' ? tr(CARD_STR.got) : `${card.index + 1} / ${CARDS.length}`;
-    $('#cardArt').innerHTML = ART[card.id];
-    $('#cardMiniArt').innerHTML = ART[card.id];
+    $('#cardArt').innerHTML = img ? `<img class="card-full-img" src="${img}" alt="${tr(card.name)}">` : ART[card.id];
+    $('#cardMiniArt').innerHTML = img ? `<img class="card-mini-img" src="${img}" alt="">` : ART[card.id];
+    $('#cardNameFront').hidden = !!img;
     $('#cardNameFront').textContent = tr(card.name);
     $('#cardNameBack').textContent = tr(card.name);
     $('#cardBody').textContent = tr(card.body);
