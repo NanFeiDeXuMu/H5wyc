@@ -1,27 +1,41 @@
-// 叠在 3D 画面上的界面:对话框、信息弹窗、开场契约、提示条。
+// 叠在 3D 画面上的界面:对话框(含任务选择与俚语问答)、小游戏弹窗、卡片翻面获得、九卡图鉴、信息弹窗、开场契约。
 // 视觉沿用 2D 原型的羊皮纸 + 棕金红配色。
 import { tr, setLang, getLang, onLang } from './i18n.js';
 import { STR } from './data.js';
+import { SLANG, SLANG_STR } from './npcs.js';
+import { CARDS, CARD_STR } from './cards.js';
+import { ART } from './art.js';
+import { GAMES } from './games.js';
+import { sfx } from './sfx.js';
 
 const $ = (s) => document.querySelector(s);
+const CARD_BY_ID = Object.fromEntries(CARDS.map((c, i) => [c.id, { ...c, index: i }]));
 
-let dlg = null; // 当前对话 { npc, lines, i, typing, timer, onEnd }
-let info = null; // 当前查看点
+let dlg = null;        // 普通对话或俚语问答
+let info = null;       // 当前查看点
+let activeGame = null; // { id, def, inst, tip, onWin, onCancel }
+let albumOpen = false;
+let cardView = null;   // { card, mode, flipped, closing, onDone }
+let collected = new Set();
 let introOpen = false;
 let prompt = null;
-let flying = false; // 是否处于自由相机
+let flying = false;
 let sceneId = 'courtyard';
 let fading = false;
 
 export const ui = {
   get blocking() {
-    return !!dlg || !!info || introOpen || fading;
+    return !!dlg || !!info || !!activeGame || albumOpen || !!cardView || introOpen || fading;
   },
 
   init({ onReset, onScene, onCam }) {
     // 按钮点完就让出键盘焦点,否则之后按空格会再次触发这个按钮
     document.addEventListener('click', (e) => e.target.closest?.('button')?.blur());
     $('#btnCam').addEventListener('click', onCam);
+    $('#btnAlbum').addEventListener('click', () => {
+      if (albumOpen) this.closeAlbum();
+      else if (!this.blocking) this.openAlbum();
+    });
     document.querySelectorAll('[data-lang]').forEach((b) =>
       b.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -39,29 +53,82 @@ export const ui = {
       setTimeout(() => ($('#btnReset').textContent = tr(STR.reset)), 3000);
     });
 
-    $('#dlgBox').addEventListener('click', () => this.advance());
+    // 对话框点击
+    $('#dlgBox').addEventListener('click', (e) => {
+      if (e.target.closest('button') || e.target.closest('.lang-switch')) return;
+      this._onBoxClick();
+    });
+    $('#dlgNext').addEventListener('click', (e) => {
+      e.stopPropagation();
+      this._onPrimaryClick();
+    });
+    $('#dlgAlt').addEventListener('click', (e) => {
+      e.stopPropagation();
+      this._onAltClick();
+    });
+
+    // 信息弹窗
     $('#infoClose').addEventListener('click', () => this.closeInfo());
     $('#infoOk').addEventListener('click', () => this.closeInfo());
     $('#info').addEventListener('click', (e) => e.target.id === 'info' && this.closeInfo());
 
+    // 小游戏弹窗
+    $('#gameClose').addEventListener('click', () => this.closeGame(true));
+
+    // 图鉴弹窗
+    $('#albumClose').addEventListener('click', () => this.closeAlbum());
+    $('#album').addEventListener('click', (e) => e.target.id === 'album' && this.closeAlbum());
+
+    // 卡片全屏弹窗
+    $('#flipCard').addEventListener('click', () => this._flipCard());
+    $('#cardTake').addEventListener('click', () => this._closeCard());
+    $('#cardModal').addEventListener('click', (e) => {
+      if (e.target.id === 'cardModal' && cardView?.mode === 'inspect') this._closeCard();
+    });
+
     addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (info) this.closeInfo();
-        else if (dlg) this.closeDialog();
+        if (cardView) return this._closeCard();
+        if (activeGame) return this.closeGame(true);
+        if (albumOpen) return this.closeAlbum();
+        if (info) return this.closeInfo();
+        if (dlg) return this.closeDialog('cancel');
       } else if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
-        if (dlg) (e.preventDefault(), this.advance());
-        else if (info) (e.preventDefault(), this.closeInfo());
+        if (cardView) {
+          e.preventDefault();
+          if (e.key === ' ') this._flipCard();
+          else this._closeCard();
+        } else if (activeGame) {
+          // 小游戏内部自己监听空格 / 方向键,这里不拦截
+          return;
+        } else if (dlg) {
+          e.preventDefault();
+          this._onKeyAdvance(e.key);
+        } else if (info) {
+          e.preventDefault();
+          this.closeInfo();
+        }
+      } else if ((e.key === 'b' || e.key === 'B') && !e.repeat) {
+        if (albumOpen && !cardView) {
+          e.preventDefault();
+          this.closeAlbum();
+        } else if (!this.blocking) {
+          e.preventDefault();
+          this.openAlbum();
+        }
       }
     });
+
     this.refresh();
   },
 
-  // 语言切换后重绘所有静态文字
+  // 语言切换后重绘所有界面文案
   refresh() {
     const lang = getLang();
     document.documentElement.lang = { zh: 'zh-CN', en: 'en', yue: 'zh-HK' }[lang];
     document.querySelectorAll('[data-lang]').forEach((b) => b.classList.toggle('active', b.dataset.lang === lang));
     $('#gameTitle').textContent = tr(STR.title);
+    $('#albumLabel').textContent = tr(CARD_STR.album);
     $('#btnScene').textContent = tr(STR.toScene[sceneId === 'courtyard' ? 'street' : 'courtyard']);
     $('#btnReset').textContent = tr(STR.reset);
     $('#hint').textContent = tr(flying ? STR.hintFly : STR.hint);
@@ -71,8 +138,18 @@ export const ui = {
     $('#introBody').innerHTML = STR.introLines[lang].map((l) => `<p>${l}</p>`).join('');
     $('#introBtn').textContent = tr(STR.introBtn);
     $('#infoOk').textContent = tr(STR.close);
-    if (dlg) this._renderLine(true);
+
+    if (dlg) {
+      if (dlg.mode === 'slang') this._renderSlang(true);
+      else this._renderLine(true);
+    }
     if (info) this._renderInfo();
+    if (activeGame) {
+      $('#gameTitleText').textContent = tr(activeGame.def.title);
+      activeGame.inst.refresh?.();
+    }
+    this._renderAlbum();
+    if (cardView) this._renderCard();
     this._renderPrompt();
   },
 
@@ -81,7 +158,6 @@ export const ui = {
     this.refresh();
   },
 
-  // 黑场过渡:画面全黑时执行 swap(换场景),再淡入
   fade(swap) {
     if (fading) return;
     fading = true;
@@ -112,28 +188,50 @@ export const ui = {
     };
   },
 
-  // ---- 对话 ----
-  openDialog(npc, onEnd) {
-    dlg = { npc, lines: npc.lines, i: 0, typing: false, timer: 0, onEnd };
+  // ---- 对话(支持普通对话、任务请求"帮忙/等一下"、以及再玩一次) ----
+  openDialog(npc, { lines, endChoice = null, onEnd = null } = {}) {
+    dlg = {
+      mode: 'lines',
+      npc,
+      lines: lines || [],
+      i: 0,
+      typing: false,
+      timer: 0,
+      endChoice,
+      onEnd,
+    };
+    $('#dlgChoices').innerHTML = '';
+    $('#dlgChoices').hidden = true;
     $('#dialog').classList.add('active');
     this._renderLine(false);
   },
 
-  _renderLine(instant) {
+  // ---- 阿香的广州俚语三题问答(直接在对话框里进行) ----
+  openSlang(npc, { onComplete, onCancel } = {}) {
+    dlg = {
+      mode: 'slang',
+      npc,
+      i: 0,
+      stage: 'ask', // 'ask' | 'explain'
+      wrongShown: false,
+      wrongPicks: new Set(),
+      typing: false,
+      timer: 0,
+      onComplete,
+      onCancel,
+    };
+    $('#dialog').classList.add('active');
+    this._renderSlang(false);
+  },
+
+  _typeInto(el, text, instant, onDone) {
     clearInterval(dlg.timer);
-    const { npc, lines, i } = dlg;
-    $('#dlgName').textContent = tr(npc.name);
-    $('#dlgRole').textContent = tr(npc.role);
-    $('#dlgStep').textContent = `${i + 1} / ${lines.length}`;
-    $('#dlgNext').textContent = tr(i < lines.length - 1 ? STR.next : STR.bye);
-    const text = tr(lines[i]);
-    const el = $('#dlgText');
     if (instant) {
       dlg.typing = false;
       el.textContent = text;
+      onDone?.();
       return;
     }
-    // 打字机效果
     const chars = [...text];
     let n = 0;
     dlg.typing = true;
@@ -144,28 +242,348 @@ export const ui = {
       if (n >= chars.length) {
         clearInterval(dlg.timer);
         dlg.typing = false;
+        onDone?.();
       }
-    }, 24);
+    }, 22);
   },
 
-  advance() {
+  _renderLine(instant) {
+    const { npc, lines, i, endChoice } = dlg;
+    const isLast = i >= lines.length - 1;
+    $('#dlgName').textContent = tr(npc.name);
+    $('#dlgRole').textContent = tr(npc.role);
+    $('#dlgStep').textContent = `${i + 1} / ${lines.length}`;
+    $('#dlgChoices').innerHTML = '';
+    $('#dlgChoices').hidden = true;
+
+    const altBtn = $('#dlgAlt');
+    const nextBtn = $('#dlgNext');
+    if (isLast && endChoice) {
+      altBtn.hidden = false;
+      altBtn.textContent = tr(endChoice.secondary);
+      nextBtn.hidden = false;
+      nextBtn.textContent = tr(endChoice.primary);
+      nextBtn.classList.toggle('primary', endChoice.highlightPrimary !== false);
+    } else {
+      altBtn.hidden = true;
+      nextBtn.hidden = false;
+      nextBtn.textContent = tr(isLast ? STR.bye : STR.next);
+      nextBtn.classList.remove('primary');
+    }
+
+    this._typeInto($('#dlgText'), tr(lines[i]), instant);
+  },
+
+  _renderSlang(instant) {
+    const { npc, i, stage } = dlg;
+    const item = SLANG[i];
+    $('#dlgName').textContent = tr(npc.name);
+    $('#dlgRole').textContent = tr(npc.role);
+    $('#dlgStep').textContent = `${i + 1} / ${SLANG.length}`;
+
+    const choicesEl = $('#dlgChoices');
+    const altBtn = $('#dlgAlt');
+    const nextBtn = $('#dlgNext');
+    altBtn.hidden = true;
+
+    if (stage === 'ask') {
+      const q = tr(SLANG_STR.question).replace('{p}', item.phrase);
+      const hint = dlg.wrongShown ? `  ${tr(SLANG_STR.wrong)}` : '';
+      $('#dlgText').innerHTML = `<span class="slang-q">${q}</span>${hint ? `<span class="slang-wrong">${hint}</span>` : ''}`;
+      dlg.typing = false;
+      nextBtn.hidden = true;
+      choicesEl.hidden = false;
+      choicesEl.innerHTML = item.options
+        .map((opt, oi) => {
+          const w = dlg.wrongPicks.has(oi) ? ' wrong' : '';
+          return `<button class="dialog-choice${w}" data-oi="${oi}" type="button">${tr(opt)}</button>`;
+        })
+        .join('');
+      choicesEl.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this._pickSlang(Number(btn.dataset.oi), btn);
+        });
+      });
+    } else {
+      choicesEl.innerHTML = '';
+      choicesEl.hidden = true;
+      nextBtn.hidden = false;
+      nextBtn.classList.remove('primary');
+      nextBtn.textContent = tr(i < SLANG.length - 1 ? STR.next : STR.next);
+      this._typeInto($('#dlgText'), tr(item.explain), instant);
+    }
+  },
+
+  _pickSlang(oi, btn) {
+    if (!dlg || dlg.mode !== 'slang' || dlg.stage !== 'ask') return;
+    const item = SLANG[dlg.i];
+    if (oi === item.answer) {
+      sfx.ok();
+      dlg.stage = 'explain';
+      dlg.wrongShown = false;
+      dlg.wrongPicks.clear();
+      this._renderSlang(false);
+    } else {
+      sfx.no();
+      dlg.wrongShown = true;
+      dlg.wrongPicks.add(oi);
+      btn.classList.add('wrong', 'shake');
+      this._renderSlang(true);
+    }
+  },
+
+  _onBoxClick() {
     if (!dlg) return;
+    if (dlg.mode === 'slang') {
+      if (dlg.stage === 'explain') this._advanceSlang();
+      return;
+    }
     if (dlg.typing) return this._renderLine(true);
+    // 末尾有明确按钮选择("帮忙/等一下"或"再玩一次/再见")时,不靠点背景误触发
+    if (dlg.i >= dlg.lines.length - 1 && dlg.endChoice) return;
+    this._advanceLines();
+  },
+
+  _onKeyAdvance(key) {
+    if (!dlg) return;
+    if (dlg.mode === 'slang') {
+      if (dlg.stage === 'explain') this._advanceSlang();
+      return;
+    }
+    if (dlg.typing) return this._renderLine(true);
+    if (dlg.i >= dlg.lines.length - 1 && dlg.endChoice) {
+      if (key === 'Enter') this._onPrimaryClick();
+      return;
+    }
+    this._advanceLines();
+  },
+
+  _onPrimaryClick() {
+    if (!dlg) return;
+    if (dlg.mode === 'slang') return this._advanceSlang();
+    if (dlg.typing) return this._renderLine(true);
+    if (dlg.i >= dlg.lines.length - 1 && dlg.endChoice) {
+      const fn = dlg.endChoice.onPrimary;
+      this.closeDialog('primary');
+      fn?.();
+      return;
+    }
+    this._advanceLines();
+  },
+
+  _onAltClick() {
+    if (!dlg || dlg.mode !== 'lines' || !dlg.endChoice) return;
+    const fn = dlg.endChoice.onSecondary;
+    this.closeDialog('secondary');
+    fn?.();
+  },
+
+  _advanceLines() {
     if (dlg.i < dlg.lines.length - 1) {
       dlg.i++;
       this._renderLine(false);
     } else {
-      this.closeDialog();
+      this.closeDialog('done');
     }
   },
 
-  closeDialog() {
+  _advanceSlang() {
+    if (dlg.typing) return this._renderSlang(true);
+    if (dlg.i < SLANG.length - 1) {
+      dlg.i++;
+      dlg.stage = 'ask';
+      dlg.wrongShown = false;
+      dlg.wrongPicks.clear();
+      this._renderSlang(false);
+    } else {
+      const done = dlg.onComplete;
+      this.closeDialog('done');
+      sfx.win();
+      done?.();
+    }
+  },
+
+  closeDialog(reason = 'done') {
     if (!dlg) return;
     clearInterval(dlg.timer);
-    const done = dlg.onEnd;
+    const cur = dlg;
     dlg = null;
     $('#dialog').classList.remove('active');
-    done?.();
+    if (cur.mode === 'slang') {
+      if (reason === 'cancel') cur.onCancel?.();
+    } else if (reason === 'done' || reason === 'cancel') {
+      cur.onEnd?.(reason);
+    }
+  },
+
+  // ---- 小游戏弹窗 ----
+  openGame(questId, { onWin, onCancel } = {}) {
+    const def = GAMES[questId];
+    if (!def) return;
+    const stage = $('#gameStage');
+    stage.innerHTML = '';
+    $('#gameTitleText').textContent = tr(def.title);
+    $('#gameTip').textContent = '';
+    $('#game').classList.add('active');
+
+    const entry = { id: questId, def, inst: null, onWin, onCancel };
+    activeGame = entry;
+    entry.inst = def.mount(stage, {
+      setTip: (t) => {
+        if (activeGame === entry) $('#gameTip').textContent = tr(t);
+      },
+      done: () => {
+        if (activeGame !== entry) return;
+        this.closeGame(false);
+        onWin?.();
+      },
+    });
+  },
+
+  closeGame(cancelled = false) {
+    if (!activeGame) return;
+    const cur = activeGame;
+    activeGame = null;
+    cur.inst?.cleanup?.();
+    $('#gameStage').innerHTML = '';
+    $('#game').classList.remove('active');
+    if (cancelled) cur.onCancel?.();
+  },
+
+  // ---- 图鉴 ----
+  setCards(cardSet, bump = false) {
+    collected = new Set(cardSet);
+    const text = `${collected.size}/${CARDS.length}`;
+    const badge = $('#albumCount');
+    badge.textContent = text;
+    if (bump) {
+      badge.classList.remove('bump');
+      void badge.offsetWidth;
+      badge.classList.add('bump');
+    }
+    this._renderAlbum();
+  },
+
+  openAlbum() {
+    albumOpen = true;
+    this._renderAlbum();
+    $('#album').classList.add('active');
+  },
+
+  closeAlbum() {
+    if (!albumOpen) return;
+    albumOpen = false;
+    $('#album').classList.remove('active');
+  },
+
+  _renderAlbum() {
+    $('#albumTitle').textContent = tr(CARD_STR.albumTitle);
+    $('#albumProg').textContent = `${collected.size}/${CARDS.length}`;
+    $('#albumHint').textContent = tr(CARD_STR.albumHint);
+    const grid = $('#albumGrid');
+    grid.innerHTML = CARDS.map((c) => {
+      const has = collected.has(c.id);
+      if (has) {
+        return `
+          <button class="album-card" data-cid="${c.id}" type="button">
+            <div class="album-card-art">${ART[c.id]}</div>
+            <div class="album-card-name">${tr(c.name)}</div>
+          </button>
+        `;
+      }
+      return `
+        <div class="album-card locked">
+          <div class="album-card-art">${ART[c.id]}<span class="album-q">?</span></div>
+          <div class="album-card-name">${tr(CARD_STR.locked)}</div>
+        </div>
+      `;
+    }).join('');
+    grid.querySelectorAll('.album-card[data-cid]').forEach((btn) => {
+      btn.addEventListener('click', () => this.openCard(btn.dataset.cid, { mode: 'inspect' }));
+    });
+
+    const allDone = collected.size >= CARDS.length;
+    const ending = $('#albumEnding');
+    ending.classList.toggle('show', allDone);
+    $('#endingHead').textContent = tr(CARD_STR.allDone);
+    $('#endingBody').textContent = tr(CARD_STR.ending);
+  },
+
+  // ---- 全屏文化卡片弹窗(获得 & 图鉴翻看共用) ----
+  openCard(cardId, { mode = 'reward', onDone = null } = {}) {
+    const card = CARD_BY_ID[cardId];
+    if (!card) return onDone?.();
+    cardView = { card, mode, flipped: false, closing: false, onDone };
+
+    const modal = $('#cardModal');
+    const inner = $('#cardInner');
+    const flip = $('#flipCard');
+    flip.classList.remove('flipped');
+    inner.classList.remove('collecting', 'entering');
+    void inner.offsetWidth;
+    if (mode === 'reward') {
+      inner.classList.add('entering');
+      sfx.ding();
+    }
+    this._renderCard();
+    modal.classList.add('active');
+  },
+
+  showCards(cardIds, { onEachTaken, onAllDone } = {}) {
+    const queue = [...cardIds];
+    const next = () => {
+      if (!queue.length) return onAllDone?.();
+      const id = queue.shift();
+      this.openCard(id, {
+        mode: 'reward',
+        onDone: () => {
+          onEachTaken?.(id);
+          if (queue.length) setTimeout(next, 160);
+          else onAllDone?.();
+        },
+      });
+    };
+    next();
+  },
+
+  _renderCard() {
+    if (!cardView) return;
+    const { card, mode } = cardView;
+    $('#cardBanner').textContent = mode === 'reward' ? tr(CARD_STR.got) : `${card.index + 1} / ${CARDS.length}`;
+    $('#cardArt').innerHTML = ART[card.id];
+    $('#cardMiniArt').innerHTML = ART[card.id];
+    $('#cardNameFront').textContent = tr(card.name);
+    $('#cardNameBack').textContent = tr(card.name);
+    $('#cardBody').textContent = tr(card.body);
+    $('#cardTip').textContent = tr(CARD_STR.flipTip);
+    $('#cardTake').textContent = tr(mode === 'reward' ? CARD_STR.take : CARD_STR.close);
+  },
+
+  _flipCard() {
+    if (!cardView || cardView.closing) return;
+    cardView.flipped = !cardView.flipped;
+    $('#flipCard').classList.toggle('flipped', cardView.flipped);
+    sfx.flip();
+  },
+
+  _closeCard() {
+    if (!cardView || cardView.closing) return;
+    const cur = cardView;
+    cur.closing = true;
+    const finish = () => {
+      cardView = null;
+      $('#cardModal').classList.remove('active');
+      $('#cardInner').classList.remove('collecting', 'entering');
+      cur.onDone?.();
+    };
+    if (cur.mode === 'reward') {
+      $('#cardInner').classList.remove('entering');
+      $('#cardInner').classList.add('collecting');
+      setTimeout(finish, 320);
+    } else {
+      finish();
+    }
   },
 
   // ---- 信息弹窗(可切三语) ----
@@ -217,7 +635,6 @@ export const ui = {
     setTimeout(() => t.remove(), 3200);
   },
 
-  // 加载画面的进度(0~1);done() 收起加载画面
   loading(p) {
     $('#loadingFill').style.width = Math.round(p * 100) + '%';
   },

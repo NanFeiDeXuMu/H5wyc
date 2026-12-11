@@ -212,19 +212,38 @@ function sharedAssets() {
     g.textBaseline = 'middle';
     g.fillText('!', 64, 70);
   }, false);
+  const doneTex = canvasTex(128, 128, (g) => {
+    g.fillStyle = '#6c984c';
+    g.strokeStyle = '#2f4d1e';
+    g.lineWidth = 8;
+    g.beginPath();
+    g.arc(64, 64, 52, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = '#fffdf4';
+    g.lineWidth = 12;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(38, 66);
+    g.lineTo(56, 84);
+    g.lineTo(92, 46);
+    g.stroke();
+  }, false);
   const geo = new THREE.PlaneGeometry(1, 1);
   geo.translate(0, 0.5, 0);
   shared = {
     geo,
     shadowMat: new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
     bubbleMat: new THREE.SpriteMaterial({ map: bubbleTex, toneMapped: false }),
+    doneBubbleMat: new THREE.SpriteMaterial({ map: doneTex, toneMapped: false }),
   };
   return shared;
 }
 
 // parent:所属场景的根节点;heightAt:该场景的地面高度(NPC 可能站在露台上)
 export function createNPCs(parent, defs, heightAt = () => 0) {
-  const { geo, shadowMat, bubbleMat } = sharedAssets();
+  const { geo, shadowMat, bubbleMat, doneBubbleMat } = sharedAssets();
 
   const list = defs.map((def, i) => {
     const y = heightAt(def.x, def.z);
@@ -259,7 +278,7 @@ export function createNPCs(parent, defs, heightAt = () => 0) {
     parent.add(bubble);
 
     const npc = {
-      ...def, kind: 'npc', mesh, pivot, bubble, met: false, phase: i * 1.7, y, H,
+      ...def, kind: 'npc', mesh, pivot, bubble, met: false, done: false, phase: i * 1.7, y, H,
       portrait: canvas.toDataURL(),
       look3: { x: def.x, y: y + 1.4, z: def.z },
       range: 2.8,
@@ -293,8 +312,9 @@ export function createNPCs(parent, defs, heightAt = () => 0) {
         ? -Math.min(1.2, Math.max(0, Math.atan2(camera.position.y - n.y - 0.9, Math.hypot(dx, dz))) * 0.85)
         : 0;
       n.mesh.scale.y = n.H * (1 + 0.008 * Math.sin(t * 2 + n.phase));
-      n.bubble.visible = !n.met && !n.talking;
-      n.bubble.position.y = n.y + n.H + 0.3 + Math.sin(t * 3 + n.phase) * 0.05;
+      n.bubble.visible = !n.talking;
+      n.bubble.material = n.done ? doneBubbleMat : bubbleMat;
+      n.bubble.position.y = n.y + n.H + 0.3 + Math.sin(t * 3 + n.phase) * (n.done ? 0.025 : 0.055);
     }
   }
 

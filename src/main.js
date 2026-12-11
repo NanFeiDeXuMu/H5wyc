@@ -7,7 +7,9 @@ import { buildNav } from './nav.js';
 import { Player } from './player.js';
 import { createNPCs, createMarkers } from './npc.js';
 import { ui } from './ui.js';
-import { NPCS, POIS, STR } from './data.js';
+import { POIS, STR } from './data.js';
+import { NPCS } from './npcs.js';
+import { QUESTS, CARDS, CARD_STR } from './cards.js';
 import { getLang, setLang, onLang } from './i18n.js';
 import { loadSave, writeSave, clearSave } from './save.js';
 import { loadAssets } from './assets.js';
@@ -51,11 +53,21 @@ env.focus(world.center, world.extent);
 const shift = (o, on) => (on ? { ...o, x: o.x + STREET_AT.x, z: o.z + STREET_AT.z } : o);
 const met = new Set(saved.met || []);
 const seen = new Set(saved.seen || []);
+const done = new Set(saved.done || []);
+const cards = new Set(saved.cards || []);
+// 若上次在领卡动画中途关闭页面,读档时自动补齐已完成任务对应的卡片
+for (const q of done) {
+  for (const cid of QUESTS[q]?.cards || []) cards.add(cid);
+}
 const npcs = createNPCs(world.root, NPCS.map((n) => shift(n, n.scene === 'street')), world.heightAt);
-npcs.list.forEach((n) => {
-  n.met = met.has(n.id);
-  world.addPillar(n.x, n.z, 0.35);
-});
+function syncNPCs() {
+  npcs.list.forEach((n) => {
+    n.met = met.has(n.id);
+    n.done = done.has(n.quest);
+  });
+}
+syncNPCs();
+npcs.list.forEach((n) => world.addPillar(n.x, n.z, 0.35));
 const pois = POIS.map((p) => {
   const s = p.scene === 'street';
   return { ...p, stand: shift(p.stand, s), look: shift(p.look, s), kind: 'poi', seen: seen.has(p.id) };
@@ -85,7 +97,7 @@ function save() {
   dirty = false;
   writeSave({
     v: 3, lang: getLang(), introSeen: true,
-    met: [...met], seen: [...seen],
+    met: [...met], seen: [...seen], done: [...done], cards: [...cards],
     pos: [+player.x.toFixed(2), +player.z.toFixed(2)], yaw: +player.yaw.toFixed(3),
   });
 }
@@ -125,6 +137,7 @@ ui.init({
   onCam: () => toggleFly(),
 });
 ui.setScene(area);
+ui.setCards(cards);
 onLang(() => {
   redrawSigns();
   save();
@@ -165,7 +178,51 @@ pin.traverse((o) => o.layers.set(1));
 pin.visible = false;
 scene.add(pin);
 
-// ---- 交互 ----
+// ---- 交互与任务闭环 ----
+function finishTalk(npc) {
+  npc.talking = false;
+  player.lookAt(npc.x, npc.z, 0);
+  save();
+}
+
+function finishQuest(npc) {
+  done.add(npc.quest);
+  syncNPCs();
+  const reward = (QUESTS[npc.quest]?.cards || []).filter((id) => !cards.has(id));
+  save();
+  ui.openDialog(npc, {
+    lines: npc.thanks,
+    onEnd() {
+      if (!reward.length) return finishTalk(npc);
+      ui.showCards(reward, {
+        onEachTaken(id) {
+          cards.add(id);
+          ui.setCards(cards, true);
+          save();
+        },
+        onAllDone() {
+          finishTalk(npc);
+          if (cards.size === CARDS.length) ui.toast(CARD_STR.allDone);
+        },
+      });
+    },
+  });
+}
+
+function startQuest(npc) {
+  if (npc.quest === 'slang') {
+    ui.openSlang(npc, {
+      onComplete: () => finishQuest(npc),
+      onCancel: () => finishTalk(npc),
+    });
+  } else {
+    ui.openGame(npc.quest, {
+      onWin: () => finishQuest(npc),
+      onCancel: () => finishTalk(npc),
+    });
+  }
+}
+
 function interact(t) {
   ui.setPrompt(null);
   ui.setHover(null);
@@ -174,13 +231,34 @@ function interact(t) {
     // 第一人称下 NPC 就站在面前:略微低头,让整张立绘露在对话框上方
     player.lookAt(l.x, l.z, -0.27);
     t.talking = true;
-    ui.openDialog(t, () => {
-      t.talking = false;
-      player.lookAt(l.x, l.z, 0);
-      t.met = true;
-      met.add(t.id);
-      save();
-    });
+    const firstTime = !met.has(t.id);
+    met.add(t.id);
+    t.met = true;
+
+    if (!done.has(t.quest)) {
+      ui.openDialog(t, {
+        lines: firstTime ? [...t.intro, ...t.ask] : t.ask,
+        endChoice: {
+          primary: t.quest === 'slang' ? STR.agree : STR.help,
+          secondary: STR.later,
+          onPrimary: () => startQuest(t),
+          onSecondary: () => finishTalk(t),
+        },
+        onEnd: () => finishTalk(t),
+      });
+    } else {
+      ui.openDialog(t, {
+        lines: firstTime ? [...t.intro, ...t.again] : t.again,
+        endChoice: {
+          primary: STR.bye,
+          secondary: STR.replay,
+          highlightPrimary: false,
+          onPrimary: () => finishTalk(t),
+          onSecondary: () => startQuest(t),
+        },
+        onEnd: () => finishTalk(t),
+      });
+    }
   } else {
     // 看向查看点:高处的招牌、窗子要抬头
     const d = Math.hypot(l.x - player.x, l.z - player.z) || 1;
@@ -322,4 +400,4 @@ renderer.setAnimationLoop(() => {
 });
 
 // 调试用:在控制台里可以直接查看和操纵
-window.__game = { player, world, npcs, pois, nav, ui, scene, camera, renderer };
+window.__game = { player, world, npcs, pois, nav, ui, scene, camera, renderer, done, cards, interact };

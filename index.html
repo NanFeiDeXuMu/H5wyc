@@ -16,6 +16,7 @@
         <div class="lang-switch">
           <button data-lang="zh">中文</button><button data-lang="en">English</button><button data-lang="yue">粵語</button>
         </div>
+        <button class="menu-btn album-btn" id="btnAlbum"><span id="albumLabel"></span><span class="badge" id="albumCount">0/9</span></button>
         <button class="menu-btn" id="btnCam"></button>
         <button class="menu-btn" id="btnScene"></button>
         <button class="menu-btn ghost" id="btnReset"></button>
@@ -38,10 +39,83 @@
           </div>
         </div>
         <div class="dialog-text" id="dlgText"></div>
-        <div class="dialog-actions">
+        <div class="dialog-choices" id="dlgChoices"></div>
+        <div class="dialog-actions" id="dlgActions">
           <span class="dlg-step" id="dlgStep"></span>
+          <button class="btn ghost-btn" id="dlgAlt"></button>
           <button class="btn" id="dlgNext"></button>
         </div>
+      </div>
+    </div>
+
+    <!-- 小游戏弹窗 -->
+    <div class="panel-overlay game-overlay" id="game">
+      <div class="panel game-panel">
+        <div class="panel-header">
+          <div class="panel-title" id="gameTitleText"></div>
+          <div class="header-right">
+            <div class="lang-switch small">
+              <button data-lang="zh">中文</button><button data-lang="en">English</button><button data-lang="yue">粵語</button>
+            </div>
+            <button class="panel-close" id="gameClose" aria-label="close">×</button>
+          </div>
+        </div>
+        <div class="game-tip" id="gameTip"></div>
+        <div class="game-stage" id="gameStage"></div>
+      </div>
+    </div>
+
+    <!-- 文化卡片图鉴 -->
+    <div class="panel-overlay album-overlay" id="album">
+      <div class="panel album-panel">
+        <div class="panel-header">
+          <div class="album-head">
+            <div class="panel-title" id="albumTitle"></div>
+            <span class="album-progress" id="albumProg">0/9</span>
+          </div>
+          <div class="header-right">
+            <div class="lang-switch small">
+              <button data-lang="zh">中文</button><button data-lang="en">English</button><button data-lang="yue">粵語</button>
+            </div>
+            <button class="panel-close" id="albumClose" aria-label="close">×</button>
+          </div>
+        </div>
+        <div class="album-hint" id="albumHint"></div>
+        <div class="album-grid" id="albumGrid"></div>
+        <div class="album-ending" id="albumEnding">
+          <div class="ending-seal">老街</div>
+          <div class="ending-text">
+            <div class="ending-head" id="endingHead"></div>
+            <div class="ending-body" id="endingBody"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 卡片获得 / 翻看全屏弹窗 -->
+    <div class="card-overlay" id="cardModal">
+      <div class="card-modal-inner" id="cardInner">
+        <div class="card-banner" id="cardBanner"></div>
+        <div class="flip-card" id="flipCard" role="button" tabindex="0">
+          <div class="flip-inner" id="flipInner">
+            <div class="flip-face flip-front">
+              <div class="card-art" id="cardArt"></div>
+              <div class="card-name" id="cardNameFront"></div>
+            </div>
+            <div class="flip-face flip-back">
+              <div class="card-back-head">
+                <div class="card-mini-art" id="cardMiniArt"></div>
+                <div class="card-name" id="cardNameBack"></div>
+              </div>
+              <div class="card-body" id="cardBody"></div>
+              <div class="lang-switch small card-lang">
+                <button data-lang="zh">中文</button><button data-lang="en">English</button><button data-lang="yue">粵語</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-tip" id="cardTip"></div>
+        <button class="btn primary big" id="cardTake"></button>
       </div>
     </div>
 
