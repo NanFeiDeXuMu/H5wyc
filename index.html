@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>岭南街坊 · 互动探索</title>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view"></canvas>
+
+  <div id="ui">
+    <div class="top-bar">
+      <div class="game-title"><span class="seal">房</span><span id="gameTitle"></span></div>
+      <div class="top-menu">
+        <div class="lang-switch">
+          <button data-lang="zh">中文</button><button data-lang="en">English</button><button data-lang="yue">粵語</button>
+        </div>
+        <button class="menu-btn" id="btnCam"></button>
+        <button class="menu-btn" id="btnScene"></button>
+        <button class="menu-btn ghost" id="btnReset"></button>
+      </div>
+    </div>
+
+    <div class="hover-label" id="hoverLabel"></div>
+    <div class="prompt" id="prompt"></div>
+    <div class="hint-bar" id="hint"></div>
+    <div class="toast-wrap" id="toastWrap"></div>
+
+    <!-- 对话:NPC 立绘就站在镜头前,这里只放羊皮纸对话框 -->
+    <div class="dialog-overlay" id="dialog">
+      <div class="dialog-box" id="dlgBox">
+        <div class="dialog-speaker">
+          <div class="dialog-name" id="dlgName"></div>
+          <div class="dialog-role" id="dlgRole"></div>
+          <div class="lang-switch small">
+            <button data-lang="zh">中文</button><button data-lang="en">English</button><button data-lang="yue">粵語</button>
+          </div>
+        </div>
+        <div class="dialog-text" id="dlgText"></div>
+        <div class="dialog-actions">
+          <span class="dlg-step" id="dlgStep"></span>
+          <button class="btn" id="dlgNext"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 建筑 / 物件的信息弹窗 -->
+    <div class="panel-overlay" id="info">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title" id="infoTitle"></div>
+          <button class="panel-close" id="infoClose" aria-label="close">×</button>
+        </div>
+        <div class="lang-switch tabs">
+          <button data-lang="zh">中文</button><button data-lang="en">English</button><button data-lang="yue">粵語</button>
+        </div>
+        <div class="panel-body" id="infoBody"></div>
+        <div class="panel-actions"><button class="btn primary" id="infoOk"></button></div>
+      </div>
+    </div>
+
+    <!-- 开场:租房契约 -->
+    <div class="intro" id="intro">
+      <div class="contract">
+        <div class="contract-title" id="introTitle"></div>
+        <div class="contract-body" id="introBody"></div>
+        <div class="contract-seal">租</div>
+        <button class="btn primary big" id="introBtn"></button>
+        <div class="lang-switch small">
+          <button data-lang="zh">中文</button><button data-lang="en">English</button><button data-lang="yue">粵語</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade" id="fade"></div>
+    <div class="loading active" id="loading">
+      <div class="loading-title">岭南街坊</div>
+      <div class="loading-bar"><div id="loadingFill"></div></div>
+      <div class="loading-text" id="loadingText">正在布置大院和骑楼街……</div>
+    </div>
+    <div class="fatal" id="fatal"></div>
+  </div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
