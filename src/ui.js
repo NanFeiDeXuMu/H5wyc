@@ -6,7 +6,7 @@ import { SLANG, SLANG_STR } from './npcs.js';
 import { CARDS, CARD_STR } from './cards.js';
 import { ART } from './art.js';
 import { GAMES } from './games.js';
-import { sfx, bgm } from './sfx.js';
+import { sfx, bgm, voice, VIDEO } from './sfx.js';
 
 const $ = (s) => document.querySelector(s);
 const CARD_BY_ID = Object.fromEntries(CARDS.map((c, i) => [c.id, { ...c, index: i }]));
@@ -14,6 +14,7 @@ const CARD_BY_ID = Object.fromEntries(CARDS.map((c, i) => [c.id, { ...c, index: 
 let dlg = null;        // 普通对话或俚语问答
 let info = null;       // 当前查看点
 let activeGame = null; // { id, def, inst, tip, onWin, onCancel }
+let videoView = null;  // { key, title, ended, timer, onEnd }
 let albumOpen = false;
 let cardView = null;   // { card, mode, flipped, closing, onDone }
 let collected = new Set();
@@ -26,7 +27,7 @@ let fading = false;
 
 export const ui = {
   get blocking() {
-    return !!dlg || !!info || !!activeGame || albumOpen || !!cardView || introOpen || fading;
+    return !!dlg || !!info || !!activeGame || !!videoView || albumOpen || !!cardView || introOpen || fading;
   },
 
   init({ onReset, onScene, onCam, onBgm }) {
@@ -77,6 +78,16 @@ export const ui = {
     // 小游戏弹窗
     $('#gameClose').addEventListener('click', () => this.closeGame(true));
 
+    // 粤剧视频弹窗
+    $('#videoClose').addEventListener('click', () => this.closeVideo());
+    $('#videoContinue').addEventListener('click', () => this.closeVideo());
+    $('#videoPlayer').addEventListener('ended', () => {
+      if (!videoView) return;
+      videoView.ended = true;
+      this._renderVideo();
+      videoView.timer = setTimeout(() => this.closeVideo(), 750);
+    });
+
     // 图鉴弹窗
     $('#albumClose').addEventListener('click', () => this.closeAlbum());
     $('#album').addEventListener('click', (e) => e.target.id === 'album' && this.closeAlbum());
@@ -91,6 +102,7 @@ export const ui = {
     addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (cardView) return this._closeCard();
+        if (videoView) return this.closeVideo();
         if (activeGame) return this.closeGame(true);
         if (albumOpen) return this.closeAlbum();
         if (info) return this.closeInfo();
@@ -100,6 +112,12 @@ export const ui = {
           e.preventDefault();
           if (e.key === ' ') this._flipCard();
           else this._closeCard();
+        } else if (videoView) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            this.closeVideo();
+          }
+          return;
         } else if (activeGame) {
           // 小游戏内部自己监听空格 / 方向键,这里不拦截
           return;
@@ -156,6 +174,7 @@ export const ui = {
       $('#gameTitleText').textContent = tr(activeGame.def.title);
       activeGame.inst.refresh?.();
     }
+    if (videoView) this._renderVideo();
     this._renderAlbum();
     if (cardView) this._renderCard();
     this._renderPrompt();
@@ -234,7 +253,7 @@ export const ui = {
       onCancel,
     };
     $('#dialog').classList.add('active');
-    this._renderSlang(false);
+    this._renderSlang(false, true);
   },
 
   _typeInto(el, text, instant, onDone) {
@@ -287,7 +306,17 @@ export const ui = {
     this._typeInto($('#dlgText'), tr(lines[i]), instant);
   },
 
-  _renderSlang(instant) {
+  _playSlangVoice(item) {
+    if (!item?.voice) return;
+    const setPlaying = (on) => $('#dlgVoiceBtn')?.classList.toggle('playing', on);
+    voice.play(item.voice, {
+      duckBgm: true,
+      onStart: () => setPlaying(true),
+      onEnd: () => setPlaying(false),
+    });
+  },
+
+  _renderSlang(instant, autoPlay = false) {
     const { npc, i, stage } = dlg;
     const item = SLANG[i];
     $('#dlgName').textContent = tr(npc.name);
@@ -299,10 +328,18 @@ export const ui = {
     const nextBtn = $('#dlgNext');
     altBtn.hidden = true;
 
+    const voiceBtnHtml = item.voice
+      ? `<button class="slang-voice-btn" id="dlgVoiceBtn" type="button">🔊 <span>${tr(SLANG_STR.listen)}</span></button>`
+      : '';
+
     if (stage === 'ask') {
       const q = tr(SLANG_STR.question).replace('{p}', item.phrase);
-      const hint = dlg.wrongShown ? `  ${tr(SLANG_STR.wrong)}` : '';
-      $('#dlgText').innerHTML = `<span class="slang-q">${q}</span>${hint ? `<span class="slang-wrong">${hint}</span>` : ''}`;
+      const hint = dlg.wrongShown ? `<span class="slang-wrong">${tr(SLANG_STR.wrong)}</span>` : '';
+      $('#dlgText').innerHTML = `<div class="slang-head"><span class="slang-q">${q}</span>${voiceBtnHtml}${hint}</div>`;
+      $('#dlgVoiceBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this._playSlangVoice(item);
+      });
       dlg.typing = false;
       nextBtn.hidden = true;
       choicesEl.hidden = false;
@@ -318,13 +355,19 @@ export const ui = {
           this._pickSlang(Number(btn.dataset.oi), btn);
         });
       });
+      if (autoPlay) this._playSlangVoice(item);
     } else {
       choicesEl.innerHTML = '';
       choicesEl.hidden = true;
       nextBtn.hidden = false;
       nextBtn.classList.remove('primary');
-      nextBtn.textContent = tr(i < SLANG.length - 1 ? STR.next : STR.next);
-      this._typeInto($('#dlgText'), tr(item.explain), instant);
+      nextBtn.textContent = tr(STR.next);
+      $('#dlgText').innerHTML = `<div class="slang-head"><span class="slang-explain-txt"></span>${voiceBtnHtml}</div>`;
+      $('#dlgVoiceBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this._playSlangVoice(item);
+      });
+      this._typeInto($('#dlgText .slang-explain-txt'), tr(item.explain), instant);
     }
   },
 
@@ -408,7 +451,7 @@ export const ui = {
       dlg.stage = 'ask';
       dlg.wrongShown = false;
       dlg.wrongPicks.clear();
-      this._renderSlang(false);
+      this._renderSlang(false, true);
     } else {
       const done = dlg.onComplete;
       this.closeDialog('done');
@@ -420,6 +463,7 @@ export const ui = {
   closeDialog(reason = 'done') {
     if (!dlg) return;
     clearInterval(dlg.timer);
+    voice.stop();
     const cur = dlg;
     dlg = null;
     $('#dialog').classList.remove('active');
@@ -442,7 +486,6 @@ export const ui = {
 
     const entry = { id: questId, def, inst: null, onWin, onCancel };
     activeGame = entry;
-    if (questId === 'opera') bgm.duck(true);
     entry.inst = def.mount(stage, {
       setTip: (t) => {
         if (activeGame === entry) $('#gameTip').textContent = tr(t);
@@ -459,11 +502,49 @@ export const ui = {
     if (!activeGame) return;
     const cur = activeGame;
     activeGame = null;
-    if (cur.id === 'opera') bgm.duck(false);
     cur.inst?.cleanup?.();
     $('#gameStage').innerHTML = '';
     $('#game').classList.remove('active');
     if (cancelled) cur.onCancel?.();
+  },
+
+  // ---- 粤剧视频赏析弹窗 ----
+  openVideo(key, { title, onEnd } = {}) {
+    const url = VIDEO[key];
+    if (!url) return onEnd?.();
+    bgm.suspend('video', true);
+    videoView = { key, title, ended: false, timer: 0, onEnd };
+    const vid = $('#videoPlayer');
+    if (vid.dataset.srcKey !== key) {
+      vid.src = url;
+      vid.dataset.srcKey = key;
+    }
+    try { vid.currentTime = 0; } catch {}
+    this._renderVideo();
+    $('#videoModal').classList.add('active');
+    const p = vid.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  },
+
+  _renderVideo() {
+    if (!videoView) return;
+    $('#videoTitle').textContent = tr(videoView.title);
+    const btn = $('#videoContinue');
+    btn.textContent = tr(videoView.ended ? STR.videoDone : STR.videoSkip);
+    btn.classList.toggle('primary', videoView.ended);
+  },
+
+  closeVideo() {
+    if (!videoView) return;
+    const cur = videoView;
+    videoView = null;
+    clearTimeout(cur.timer);
+    const vid = $('#videoPlayer');
+    vid.pause();
+    try { vid.currentTime = 0; } catch {}
+    $('#videoModal').classList.remove('active');
+    bgm.suspend('video', false);
+    cur.onEnd?.();
   },
 
   // ---- 图鉴 ----

@@ -2,7 +2,7 @@
 // 每个小游戏返回 { refresh(), cleanup() },支持弹窗打开期间实时切换中/英/粤三语。
 import { tr } from './i18n.js';
 import { ART, ICON } from './art.js';
-import { sfx } from './sfx.js';
+import { sfx, bgm, voice } from './sfx.js';
 
 const L = (zh, en, yue) => ({ zh, en, yue });
 
@@ -385,13 +385,10 @@ const OPERA_STR = {
   done: L('好戏开锣,唱得真靓!', 'Bravo! Beautifully sung!', '好戏开锣,唱得真系靓!'),
 };
 const OPERA_LINE = [
-  ['落', 'lok6', 4],
-  ['花', 'faa1', 5],
-  ['满', 'mun5', 4],
-  ['天', 'tin1', 2],
-  ['蔽', 'bai3', 3],
-  ['月', 'jyut6', 2],
-  ['光', 'gwong1', 0],
+  { text: '落', jp: 'lok6', voice: 'opera_luo' },
+  { text: '花', jp: 'faa1', voice: 'opera_hua' },
+  { text: '满天', jp: 'mun5 tin1', voice: 'opera_mantian' },
+  { text: '蔽月光', jp: 'bai3 jyut6 gwong1', voice: 'opera_biyueguang' },
 ];
 
 function mountOpera(stage, { setTip, done }) {
@@ -404,6 +401,8 @@ function mountOpera(stage, { setTip, done }) {
   let startT = performance.now();
   let lastBeatIdx = -1;
   let lastHitT = 0;
+
+  bgm.suspend('opera', true);
 
   stage.innerHTML = `
     <div class="mg-opera">
@@ -420,10 +419,10 @@ function mountOpera(stage, { setTip, done }) {
       <div class="mg-opera-sing" id="mgOpSing" hidden>
         <div class="mg-sublabel" data-k="sub"></div>
         <div class="mg-lyric-row" id="mgLyricRow">
-          ${OPERA_LINE.map(([ch, jp], i) => `
+          ${OPERA_LINE.map((item, i) => `
             <button class="mg-lyric-tile${i === 0 ? ' next' : ''}" data-i="${i}" type="button">
-              <span class="ch">${ch}</span>
-              <span class="jp">${jp}</span>
+              <span class="ch">${item.text}</span>
+              <span class="jp">${item.jp}</span>
             </button>
           `).join('')}
         </div>
@@ -504,17 +503,35 @@ function mountOpera(stage, { setTip, done }) {
       return;
     }
     const tile = tiles[idx];
+    const item = OPERA_LINE[idx];
     tile.classList.remove('next');
-    tile.classList.add('sung');
-    sfx.note(OPERA_LINE[idx][2]);
+    tile.classList.add('sung', 'singing');
     sung++;
-    if (sung < tiles.length) {
+    const isLast = sung >= tiles.length;
+    if (!isLast) {
       tiles[sung].classList.add('next');
+      voice.play(item.voice, {
+        onEnd: () => tile.classList.remove('singing'),
+      });
     } else {
       phase = 'done';
       singMsgEl.textContent = tr(OPERA_STR.done);
-      sfx.win();
-      timer = setTimeout(() => done(), 560);
+      let completed = false;
+      const finish = () => {
+        if (completed) return;
+        completed = true;
+        clearTimeout(timer);
+        tile.classList.remove('singing');
+        done();
+      };
+      // 等最后一句“蔽月光”唱完再进入粤剧视频,同时加兜底定时避免异常卡住
+      timer = setTimeout(finish, 4200);
+      voice.play(item.voice, {
+        onEnd: () => {
+          clearTimeout(timer);
+          timer = setTimeout(finish, 260);
+        },
+      });
     }
   }
 
@@ -545,6 +562,9 @@ function mountOpera(stage, { setTip, done }) {
       cancelAnimationFrame(raf);
       clearTimeout(timer);
       removeEventListener('keydown', onKey);
+      voice.stop();
+      // 延后一个微任务再恢复 BGM:若紧接着进入粤剧视频,不会在切换瞬间闪出半拍 BGM
+      queueMicrotask(() => bgm.suspend('opera', false));
     },
   };
 }

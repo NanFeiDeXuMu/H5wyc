@@ -1,5 +1,25 @@
-// 音效与背景音乐:音效用 WebAudio 现场合成,BGM 使用嵌入的音频文件(循环播放、默认开启)。
+// 音效、语音与背景音乐:音效用 WebAudio 合成,BGM / 粤剧唱句 / 广州俚语语音与戏台视频使用嵌入媒体文件。
 import bgmUrl from '../assets/audio/bgm.mp3';
+import operaLuoUrl from '../assets/audio/opera_luo.mp3';
+import operaHuaUrl from '../assets/audio/opera_hua.mp3';
+import operaMantianUrl from '../assets/audio/opera_mantian.mp3';
+import operaBiyueguangUrl from '../assets/audio/opera_biyueguang.mp3';
+import slangYamchaUrl from '../assets/audio/slang_yamcha.mp3';
+import slangGaodimUrl from '../assets/audio/slang_gaodim.mp3';
+import slangZaugwaiUrl from '../assets/audio/slang_zaugwai.mp3';
+import operaVideoUrl from '../assets/video/opera_clip.mp4';
+
+export const VIDEO = { opera: operaVideoUrl };
+
+const VOICE_URLS = {
+  opera_luo: operaLuoUrl,
+  opera_hua: operaHuaUrl,
+  opera_mantian: operaMantianUrl,
+  opera_biyueguang: operaBiyueguangUrl,
+  slang_yamcha: slangYamchaUrl,
+  slang_gaodim: slangGaodimUrl,
+  slang_zaugwai: slangZaugwaiUrl,
+};
 
 let ctx = null;
 function ac() {
@@ -80,6 +100,7 @@ let bgmAudio = null;
 let bgmEnabled = true;
 let bgmDucked = false;
 let unlockBound = false;
+const suspendSet = new Set();
 
 function ensureAudio() {
   if (bgmAudio) return bgmAudio;
@@ -101,6 +122,7 @@ function onFirstGesture(e) {
   if (!bgmEnabled) return unbindUnlock();
   // 点开关按钮本身时交给按钮的 click 处理,避免先响一下再关
   if (e.target?.closest?.('#btnBgm')) return;
+  if (suspendSet.size > 0) return;
   tryPlay();
 }
 
@@ -112,7 +134,7 @@ function bindUnlock() {
 }
 
 function tryPlay() {
-  if (!bgmEnabled || document.hidden) return;
+  if (!bgmEnabled || document.hidden || suspendSet.size > 0) return;
   const a = ensureAudio();
   const p = a.play();
   if (p && typeof p.then === 'function') {
@@ -125,7 +147,7 @@ function tryPlay() {
 document.addEventListener('visibilitychange', () => {
   if (!bgmAudio) return;
   if (document.hidden) bgmAudio.pause();
-  else if (bgmEnabled) tryPlay();
+  else if (bgmEnabled && suspendSet.size === 0) tryPlay();
 });
 
 export const bgm = {
@@ -155,5 +177,72 @@ export const bgm = {
   duck(on) {
     bgmDucked = !!on;
     if (bgmAudio) bgmAudio.volume = bgmDucked ? BGM_DUCK : BGM_VOL;
+  },
+  // 临时挂起 BGM(例如播粤剧真人唱段或视频时),不影响用户的开关状态
+  suspend(tag, on) {
+    if (on) {
+      suspendSet.add(tag);
+      bgmAudio?.pause();
+    } else {
+      suspendSet.delete(tag);
+      if (suspendSet.size === 0 && bgmEnabled) tryPlay();
+    }
+  },
+};
+
+// ---- 语音播放器(粤剧唱词 / 广州俚语读音) ----
+const voiceCache = {};
+let curVoice = null; // { audio, finish }
+
+export const voice = {
+  stop() {
+    if (!curVoice) return;
+    const prev = curVoice;
+    curVoice = null;
+    prev.audio.onended = null;
+    prev.audio.onerror = null;
+    prev.audio.pause();
+    try { prev.audio.currentTime = 0; } catch {}
+    prev.cleanup?.();
+  },
+
+  play(key, { duckBgm = false, onStart, onEnd } = {}) {
+    this.stop();
+    const url = VOICE_URLS[key];
+    if (!url) {
+      onEnd?.();
+      return;
+    }
+    let a = voiceCache[key];
+    if (!a) {
+      a = new Audio(url);
+      a.preload = 'auto';
+      voiceCache[key] = a;
+    }
+    try { a.currentTime = 0; } catch {}
+
+    let ended = false;
+    const cleanup = () => {
+      if (duckBgm) bgm.duck(false);
+    };
+    const done = () => {
+      if (ended) return;
+      ended = true;
+      if (curVoice?.audio === a) curVoice = null;
+      a.onended = null;
+      a.onerror = null;
+      cleanup();
+      onEnd?.();
+    };
+
+    curVoice = { audio: a, cleanup };
+    if (duckBgm) bgm.duck(true);
+    a.onended = done;
+    a.onerror = done;
+    onStart?.();
+    const p = a.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => done());
+    }
   },
 };

@@ -66,6 +66,27 @@
       </div>
     </div>
 
+    <!-- 粤剧视频赏析弹窗 -->
+    <div class="panel-overlay video-overlay" id="videoModal">
+      <div class="panel video-panel">
+        <div class="panel-header">
+          <div class="panel-title" id="videoTitle"></div>
+          <div class="header-right">
+            <div class="lang-switch small">
+              <button data-lang="zh">中文</button><button data-lang="en">English</button><button data-lang="yue">粵語</button>
+            </div>
+            <button class="panel-close" id="videoClose" aria-label="close">×</button>
+          </div>
+        </div>
+        <div class="video-frame">
+          <video id="videoPlayer" controls playsinline preload="auto"></video>
+        </div>
+        <div class="video-actions">
+          <button class="btn" id="videoContinue" type="button"></button>
+        </div>
+      </div>
+    </div>
+
     <!-- 文化卡片图鉴 -->
     <div class="panel-overlay album-overlay" id="album">
       <div class="panel album-panel">

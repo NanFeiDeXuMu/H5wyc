@@ -121,7 +121,19 @@ body {
 .dialog-name { font-family: var(--kai); font-size: 1.6rem; letter-spacing: .2rem; color: #5a2010; }
 .dialog-role { flex: 1; font-size: .8rem; letter-spacing: .12rem; color: #8a5030; }
 .dialog-text { min-height: 4.2rem; font-size: 1.15rem; line-height: 1.85; letter-spacing: .05rem; color: #3a2010; }
-.dialog-text .slang-wrong { display: inline-block; margin-left: .6rem; font-size: .95rem; color: #c04030; }
+.dialog-text .slang-head { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.dialog-text .slang-wrong { font-size: .95rem; color: #c04030; }
+.slang-voice-btn {
+  display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .68rem; font-size: .86rem; line-height: 1.4;
+  color: #5a2810; background: linear-gradient(180deg, #fff5dc, #efd498); border: .09rem solid #9a6830; border-radius: 1.2rem;
+  box-shadow: 0 .1rem .22rem rgba(0, 0, 0, .14); transition: transform .12s, background .12s, border-color .12s;
+}
+.slang-voice-btn:hover { background: linear-gradient(180deg, #fffaf0, #f7dfaa); border-color: #c04030; transform: translateY(-.06rem); }
+.slang-voice-btn.playing {
+  background: linear-gradient(180deg, #c04030, #8f2214); border-color: #5a140a; color: #fff4d2;
+  animation: voicePulse .9s ease-in-out infinite;
+}
+@keyframes voicePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(192, 64, 48, .5); } 50% { box-shadow: 0 0 0 .35rem rgba(192, 64, 48, 0); } }
 .dialog-choices { display: flex; flex-direction: column; gap: .5rem; margin: .5rem 0 .4rem; }
 .dialog-choice {
   position: relative; padding: .55rem 1rem .55rem 1.85rem; text-align: left;
@@ -287,14 +299,14 @@ html[lang="en"] .dialog-text, html[lang="en"] .panel-body { letter-spacing: 0; }
 .mg-drum-btn svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 .35rem .7rem rgba(0, 0, 0, .3)); }
 .mg-drum-btn:active, .mg-drum-btn.hit { transform: scale(.93); }
 .mg-opera-sing { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
-.mg-lyric-row { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; }
+.mg-lyric-row { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: center; }
 .mg-lyric-tile {
-  width: 4.8rem; padding: .65rem .3rem; display: flex; flex-direction: column; align-items: center; gap: .2rem;
+  min-width: 5.4rem; padding: .7rem 1.05rem; display: flex; flex-direction: column; align-items: center; gap: .25rem;
   background: linear-gradient(180deg, #fffaf0, #eed9ab); border: .14rem solid #8a5a2a; border-radius: .45rem;
-  color: #4a2410; transition: transform .15s, background .15s, box-shadow .15s;
+  color: #4a2410; white-space: nowrap; transition: transform .15s, background .15s, box-shadow .15s;
 }
-.mg-lyric-tile .ch { font-family: var(--kai); font-size: 2rem; line-height: 1.1; }
-.mg-lyric-tile .jp { font-size: .72rem; color: #8a5a30; letter-spacing: 0; }
+.mg-lyric-tile .ch { font-family: var(--kai); font-size: 2rem; line-height: 1.15; letter-spacing: .12rem; }
+.mg-lyric-tile .jp { font-size: .78rem; color: #8a5a30; letter-spacing: 0; }
 .mg-lyric-tile.next {
   border-color: #c04030; background: linear-gradient(180deg, #fff5dc, #f5cd78);
   box-shadow: 0 0 .8rem rgba(192, 64, 48, .45); transform: translateY(-.22rem);
@@ -302,6 +314,7 @@ html[lang="en"] .dialog-text, html[lang="en"] .panel-body { letter-spacing: 0; }
 .mg-lyric-tile.sung {
   background: linear-gradient(180deg, #c04030, #8f2214); border-color: #5a140a; color: #fff4d2;
 }
+.mg-lyric-tile.singing { animation: voicePulse .9s ease-in-out infinite; }
 .mg-lyric-tile.sung .jp { color: #f6dca2; }
 .mg-lyric-tile.nudge { animation: mgShake .3s ease; }
 .mg-lyric-gloss { font-size: .95rem; color: #6a4222; }
@@ -516,6 +529,20 @@ html[lang="en"] .dialog-text, html[lang="en"] .panel-body { letter-spacing: 0; }
 .mg-serve-bowl svg { width: 9rem; height: 9rem; display: block; }
 .mg-serve-tag { font-family: var(--kai); font-size: 1.15rem; color: #a82818; }
 .mg-serve-cust { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+
+/* ---- 粤剧视频赏析弹窗 ---- */
+.video-panel {
+  width: 42rem; max-height: 92%; display: flex; flex-direction: column; gap: .75rem;
+  padding: 1.15rem 1.6rem 1.15rem;
+}
+.video-frame {
+  width: 100%; height: 37rem; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 45%, #2b1414, #120808);
+  border: .14rem solid #5a3018; border-radius: .45rem; overflow: hidden;
+  box-shadow: inset 0 0 1.4rem rgba(0, 0, 0, .55);
+}
+.video-frame video { max-width: 100%; max-height: 100%; width: auto; height: 100%; display: block; outline: none; }
+.video-actions { display: flex; justify-content: flex-end; }
 
 /* ---- 文化卡片图鉴 ---- */
 .album-panel { width: 58rem; max-height: 90%; display: flex; flex-direction: column; padding: 1.35rem 1.8rem 1.4rem; }

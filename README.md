@@ -84,7 +84,8 @@ src/
     detail.js           细节件:晾晒的衣物、树台、水井、人力车、店铺货架和货物
     env.js              太阳、天空、环境光、远山
 assets/
-  audio/                     背景音乐(bgm.mp3)
+  audio/                     背景音乐(bgm.mp3)、粤剧唱词与广州俚语语音
+  video/                     大院戏台粤剧赏析视频(opera_clip.mp4)
   models/  textures/  env/   现成素材(由 tools/assets.mjs 生成)
   portraits/                 人物立绘(由 tools/portraits.py 生成)
   CREDITS.md                 素材来源

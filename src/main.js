@@ -224,7 +224,16 @@ function startQuest(npc) {
     });
   } else {
     ui.openGame(npc.quest, {
-      onWin: () => finishQuest(npc),
+      onWin: () => {
+        if (npc.quest === 'opera') {
+          ui.openVideo('opera', {
+            title: STR.operaVideoTitle,
+            onEnd: () => finishQuest(npc),
+          });
+        } else {
+          finishQuest(npc);
+        }
+      },
       onCancel: () => finishTalk(npc),
     });
   }

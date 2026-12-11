@@ -148,18 +148,21 @@ export const NPCS = [
 export const SLANG = [
   {
     phrase: '得闲饮茶',
+    voice: 'slang_yamcha',
     options: [L('有空再聚(告别时的客气话)', "Let's catch up sometime (a polite goodbye)", '得闲再聚(告别嘅客气说话)'), L('现在就去喝茶', "Let's go for tea right now", '而家就去饮茶'), L('茶已经凉了', 'The tea has gone cold', '啲茶已经冻咗')],
     answer: 0,
     explain: L('对啦!“得闲饮茶”是告别时的客气话:有空再聚。', "Right! It's what you say when parting: let's catch up when you're free.", '啱喇!“得闲饮茶”系告别嗰阵嘅客气说话:得闲再聚。'),
   },
   {
     phrase: '搞掂',
+    voice: 'slang_gaodim',
     options: [L('搞砸了', 'Messed it up', '整衰咗'), L('办妥了', 'All done, sorted', '做妥咗'), L('还没开始', "Haven't started yet", '仲未开始')],
     answer: 1,
     explain: L('没错!“搞掂”就是办妥了、没问题。', 'Yes! It means the job is done and all is well.', '冇错!“搞掂”即系做妥咗、冇问题。'),
   },
   {
     phrase: '走鬼',
+    voice: 'slang_zaugwai',
     options: [L('闹鬼了', 'The place is haunted', '有鬼呀'), L('跑步比赛', 'A running race', '跑步比赛'), L('小贩见巡警来了,赶紧收摊走人', 'Hawkers packing up fast when the patrolman comes', '小贩见到巡警嚟,即刻收档走人')],
     answer: 2,
     explain: L('厉害!“走鬼”是街边小贩的暗号:巡警来了,快收摊!', "Well done! It's the hawkers' warning cry: the patrolman is coming, pack up and go!", '犀利!“走鬼”系街边小贩嘅暗号:巡警嚟喇,快啲收档!'),
@@ -168,4 +171,5 @@ export const SLANG = [
 export const SLANG_STR = {
   question: L('“{p}”是什么意思?', 'What does "{p}" mean?', '“{p}”系咩意思?'),
   wrong: L('不对哦,再想想~', 'Not quite. Try again!', '唔啱喎,再谂下~'),
+  listen: L('听读音', 'Listen', '听读音'),
 };
