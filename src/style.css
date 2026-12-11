@@ -37,6 +37,9 @@ body {
 }
 .menu-btn:hover { background: linear-gradient(180deg, #a06040, #6a4020); }
 .menu-btn.ghost { background: rgba(40, 20, 8, .55); color: #e6d2a4; }
+.bgm-btn { min-width: 6.2rem; }
+.bgm-btn.muted { background: rgba(40, 20, 8, .55); color: #b8a480; }
+.bgm-btn.muted:hover { background: rgba(68, 36, 16, .75); color: #e6d2a4; }
 .album-btn { display: inline-flex; align-items: center; gap: .45rem; }
 .badge {
   display: inline-block; padding: .05rem .45rem; font-size: .78rem; line-height: 1.35; letter-spacing: 0;

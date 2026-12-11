@@ -28,6 +28,8 @@ export const STR = {
   },
   cam: { zh: '自由相机', en: 'Free Camera', yue: '自由相机' },
   camBack: { zh: '回到第一人称', en: 'Back to First Person', yue: '返去第一人称' },
+  bgmOn: { zh: '♪ 音乐 开', en: '♪ BGM On', yue: '♪ 音乐 开' },
+  bgmOff: { zh: '♪ 音乐 关', en: '♪ BGM Off', yue: '♪ 音乐 关' },
   talk: { zh: '对话', en: 'Talk', yue: '倾偈' },
   look: { zh: '查看', en: 'Look', yue: '睇下' },
   space: { zh: '空格', en: 'Space', yue: '空格' },

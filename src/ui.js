@@ -6,7 +6,7 @@ import { SLANG, SLANG_STR } from './npcs.js';
 import { CARDS, CARD_STR } from './cards.js';
 import { ART } from './art.js';
 import { GAMES } from './games.js';
-import { sfx } from './sfx.js';
+import { sfx, bgm } from './sfx.js';
 
 const $ = (s) => document.querySelector(s);
 const CARD_BY_ID = Object.fromEntries(CARDS.map((c, i) => [c.id, { ...c, index: i }]));
@@ -20,6 +20,7 @@ let collected = new Set();
 let introOpen = false;
 let prompt = null;
 let flying = false;
+let bgmOn = true;
 let sceneId = 'courtyard';
 let fading = false;
 
@@ -28,10 +29,11 @@ export const ui = {
     return !!dlg || !!info || !!activeGame || albumOpen || !!cardView || introOpen || fading;
   },
 
-  init({ onReset, onScene, onCam }) {
+  init({ onReset, onScene, onCam, onBgm }) {
     // 按钮点完就让出键盘焦点,否则之后按空格会再次触发这个按钮
     document.addEventListener('click', (e) => e.target.closest?.('button')?.blur());
     $('#btnCam').addEventListener('click', onCam);
+    $('#btnBgm').addEventListener('click', () => onBgm?.());
     $('#btnAlbum').addEventListener('click', () => {
       if (albumOpen) this.closeAlbum();
       else if (!this.blocking) this.openAlbum();
@@ -116,6 +118,9 @@ export const ui = {
           e.preventDefault();
           this.openAlbum();
         }
+      } else if ((e.key === 'm' || e.key === 'M') && !e.repeat) {
+        e.preventDefault();
+        onBgm?.();
       }
     });
 
@@ -134,6 +139,9 @@ export const ui = {
     $('#hint').textContent = tr(flying ? STR.hintFly : STR.hint);
     $('#btnCam').textContent = tr(flying ? STR.camBack : STR.cam);
     $('#btnCam').classList.toggle('active', flying);
+    $('#btnBgm').textContent = tr(bgmOn ? STR.bgmOn : STR.bgmOff);
+    $('#btnBgm').classList.toggle('muted', !bgmOn);
+    $('#btnBgm').setAttribute('aria-pressed', String(bgmOn));
     $('#introTitle').textContent = tr(STR.introTitle);
     $('#introBody').innerHTML = STR.introLines[lang].map((l) => `<p>${l}</p>`).join('');
     $('#introBtn').textContent = tr(STR.introBtn);
@@ -174,6 +182,11 @@ export const ui = {
 
   setFly(on) {
     flying = on;
+    this.refresh();
+  },
+
+  setBgm(on) {
+    bgmOn = !!on;
     this.refresh();
   },
 
@@ -429,6 +442,7 @@ export const ui = {
 
     const entry = { id: questId, def, inst: null, onWin, onCancel };
     activeGame = entry;
+    if (questId === 'opera') bgm.duck(true);
     entry.inst = def.mount(stage, {
       setTip: (t) => {
         if (activeGame === entry) $('#gameTip').textContent = tr(t);
@@ -445,6 +459,7 @@ export const ui = {
     if (!activeGame) return;
     const cur = activeGame;
     activeGame = null;
+    if (cur.id === 'opera') bgm.duck(false);
     cur.inst?.cleanup?.();
     $('#gameStage').innerHTML = '';
     $('#game').classList.remove('active');

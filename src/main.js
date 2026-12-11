@@ -13,6 +13,7 @@ import { QUESTS, CARDS, CARD_STR } from './cards.js';
 import { getLang, setLang, onLang } from './i18n.js';
 import { loadSave, writeSave, clearSave } from './save.js';
 import { loadAssets } from './assets.js';
+import { bgm } from './sfx.js';
 
 const stage = document.getElementById('stage');
 const canvas = document.getElementById('view');
@@ -96,7 +97,7 @@ function save() {
   if (!introDone) return;
   dirty = false;
   writeSave({
-    v: 3, lang: getLang(), introSeen: true,
+    v: 3, lang: getLang(), introSeen: true, bgm: bgm.enabled,
     met: [...met], seen: [...seen], done: [...done], cards: [...cards],
     pos: [+player.x.toFixed(2), +player.z.toFixed(2)], yaw: +player.yaw.toFixed(3),
   });
@@ -127,6 +128,7 @@ function quickTravel() {
 }
 
 // ---- 界面 ----
+bgm.init(saved.bgm !== false);
 ui.init({
   onReset() {
     introDone = false; // 之后不再写档
@@ -135,8 +137,13 @@ ui.init({
   },
   onScene: quickTravel,
   onCam: () => toggleFly(),
+  onBgm() {
+    ui.setBgm(bgm.toggle());
+    save();
+  },
 });
 ui.setScene(area);
+ui.setBgm(bgm.enabled);
 ui.setCards(cards);
 onLang(() => {
   redrawSigns();
@@ -400,4 +407,4 @@ renderer.setAnimationLoop(() => {
 });
 
 // 调试用:在控制台里可以直接查看和操纵
-window.__game = { player, world, npcs, pois, nav, ui, scene, camera, renderer, done, cards, interact };
+window.__game = { player, world, npcs, pois, nav, ui, scene, camera, renderer, done, cards, interact, bgm };
