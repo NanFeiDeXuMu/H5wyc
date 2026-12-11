@@ -8,11 +8,11 @@ export const STR = {
   title: { zh: '岭南街坊 · 互动探索', en: 'Lingnan Neighbours · Explore', yue: '岭南街坊 · 互动探索' },
   toScene: {
     street: { zh: '去骑楼街 ▸', en: 'To Arcade Street ▸', yue: '去骑楼街 ▸' },
-    courtyard: { zh: '回大院 ▸', en: 'To Courtyard ▸', yue: '返大院 ▸' },
+    courtyard: { zh: '回大院 ▸', en: 'To Courtyard Compound ▸', yue: '返大院 ▸' },
   },
   sceneName: {
     courtyard: { zh: '七十二家大院', en: 'The Seventy-Two Tenants Courtyard', yue: '七十二家大院' },
-    street: { zh: '太平街 · 骑楼街', en: 'Taiping Street · The Arcades', yue: '太平街 · 骑楼街' },
+    street: { zh: '太平街 · 骑楼街', en: 'Taiping Street (Peace Street) · The Arcades', yue: '太平街 · 骑楼街' },
   },
   reset: { zh: '重置', en: 'Reset', yue: '重置' },
   resetAgain: { zh: '再点一次确认', en: 'Click again to confirm', yue: '再点一次确认' },
@@ -33,7 +33,7 @@ export const STR = {
   operaVideoTitle: { zh: '粤剧赏析 · 《帝女花》', en: 'Cantonese Opera · The Floral Princess', yue: '粤剧赏析 · 《帝女花》' },
   videoSkip: { zh: '跳过继续 ▸', en: 'Skip & Continue ▸', yue: '跳过继续 ▸' },
   videoDone: { zh: '欣赏完毕,继续 ▸', en: 'Continue ▸', yue: '睇完喇,继续 ▸' },
-  talk: { zh: '对话', en: 'Talk', yue: '倾偈' },
+  talk: { zh: '对话', en: 'Chat', yue: '倾偈' },
   look: { zh: '查看', en: 'Look', yue: '睇下' },
   space: { zh: '空格', en: 'Space', yue: '空格' },
   next: { zh: '下一句 ▸', en: 'Next ▸', yue: '下一句 ▸' },
@@ -48,7 +48,7 @@ export const STR = {
     en: 'Welcome back. Your progress has been restored.',
     yue: '返嚟喇,进度已经恢复。',
   },
-  introTitle: { zh: '租房契约', en: 'Tenancy Agreement', yue: '租屋契约' },
+  introTitle: { zh: '租房契约', en: 'Lease Agreement', yue: '租屋契约' },
   introLines: {
     zh: ['今租得西关七十二家大院厢房一间。', '租金按月缴交,街坊和睦相处。', '即日入住——去认识一下街坊吧。'],
     en: [
@@ -85,7 +85,7 @@ export const POIS = [
     name: { zh: '榕树头', en: 'Banyan Tree Square', yue: '榕树头' },
     body: {
       zh: '榕树头是大院的公共客厅。房客们在树下乘凉、吃饭、议事,谁家有事,在榕树头喊一声,街坊就都来了。',
-      en: "The shade of the banyan is the courtyard's shared living room. Tenants cool off, eat, and talk things over here. If anyone needs help, one shout under the tree brings the neighbours running.",
+      en: "Banyan Tree Square is the courtyard compound's shared living room. Tenants cool off, eat, and talk things over here. If anyone needs help, one shout in Banyan Tree Square brings the neighbours running.",
       yue: '榕树头系大院嘅公共客厅。房客喺树下乘凉、食饭、倾计,边家有事,喺榕树头嗌一声,街坊就齐晒。',
     },
   },
@@ -95,7 +95,7 @@ export const POIS = [
     name: { zh: '大鸡公', en: 'The Big Rooster', yue: '大鸡公' },
     body: {
       zh: '鸡公榄是老广州经典街头小食,以白榄为原料,经腌制等多道工序制成,有辣、甜、咸等多种口味。因卖橄榄的小贩会扮成公鸡模样吹唢呐叫卖,故名鸡公榄。',
-      en: 'The rooster olive is a classic street snack of old Guangzhou. It is made from white olives through multiple processes such as curing, and comes in spicy, sweet, salty, and many other flavors. It gets its name because the olive vendors would dress up as roosters and play the suona to hawk their wares.',
+      en: 'The preserved olive snack (jigong lan), known as the "rooster olive", is a classic street snack of old Guangzhou. It is made from white olives through multiple processes such as curing, and comes in spicy, sweet, salty, and many other flavors. It gets its name because the street hawkers selling olives would dress up as roosters and play the suona to hawk their wares.',
       yue: '鸡公榄系老广州经典街头小食,用白榄腌制而成,有辣、甜、咸等多种口味。卖榄嘅小贩会扮成公鸡咁吹住唢呐叫卖,所以叫做鸡公榄。',
     },
   },
@@ -105,7 +105,7 @@ export const POIS = [
     name: { zh: '“出入平安”拱门', en: '"Safe Travels" Moon Gate', yue: '“出入平安”拱门' },
     body: {
       zh: '月洞门是岭南庭院常见的门式。门额上的“出入平安”按老规矩从右往左读,是街坊对每个进出的人最朴素的祝福。穿过拱门左转,沿着院墙外的夹道一直走,就是骑楼街。',
-      en: 'The round moon gate is a common sight in Lingnan courtyards. The plaque wishes everyone who passes a safe journey, and in the old style the Chinese text reads from right to left. Go through the gate, turn left, and follow the lane along the wall to reach Arcade Street.',
+      en: 'The round moon gate is a common sight in Lingnan courtyards. The plaque carries the neighbours’ wish of a safe journey for everyone who passes, and in the old style the Chinese text reads from right to left. Go through the gate, turn left, and follow the lane along the wall to reach Arcade Street.',
       yue: '月洞门系岭南庭院常见嘅门式。门额上嘅“出入平安”照老规矩由右读去左,系街坊对每个出入嘅人最朴素嘅祝福。穿过拱门转左,沿住围墙外面条巷一直行,就系骑楼街。',
     },
   },
@@ -156,7 +156,7 @@ export const POIS = [
     name: { zh: '骑楼', en: 'Qilou Arcades', yue: '骑楼' },
     body: {
       zh: '骑楼是岭南街市最有代表性的建筑:楼上住人,楼下开铺,二楼向外伸出,盖住人行道。行人在柱廊下走,晴天不晒,雨天不淋。',
-      en: 'The qilou, or arcade building, is the signature of Lingnan streets: homes upstairs, shops below, with the upper floor reaching out over the pavement. Under the colonnade, pedestrians are shaded from the sun and sheltered from the rain.',
+      en: 'The qilou, or arcade building, is the signature of Lingnan street markets: homes upstairs, shops below, with the upper floor reaching out over the pavement. Under the colonnade, pedestrians are shaded from the sun and sheltered from the rain.',
       yue: '骑楼系岭南街市最有代表性嘅建筑:楼上住人,楼下开铺,二楼伸出嚟遮住行人路。行人喺柱廊下面行,晴天唔晒,落雨唔湿。',
     },
   },

@@ -74,7 +74,7 @@ function makeDraggable(el, { onStart, onMove, onDrop, onClick }) {
 // 1. 鸡公福:拖拽橄榄到竹匾摆满
 // =========================================================================
 const OLIVES_STR = {
-  title: L('晒鸡公榄', 'Dry the Rooster Olives', '晒鸡公榄'),
+  title: L('晒鸡公榄', 'Dry the Preserved Olive Snack (Jigong Lan)', '晒鸡公榄'),
   tip: L('把左边的橄榄拖进竹匾里摆满', 'Drag all 6 olives onto the bamboo tray', '将左边啲榄拖入竹匾摆满'),
   basket: L('刚腌好的橄榄', 'Freshly cured olives', '啱腌好嘅榄'),
   done: L('摆满啦,晒出好味道!', 'All neatly arranged!', '摆满晒,好齐整!'),
@@ -375,7 +375,7 @@ function mountWindow(stage, { setTip, done }) {
 // 3. 包租婆:按节奏敲三下锣鼓,再跟唱一句粤剧
 // =========================================================================
 const OPERA_STR = {
-  title: L('大院戏台 · 粤剧', 'Courtyard Stage · Cantonese Opera', '大院戏台 · 粤剧'),
+  title: L('大院戏台 · 粤剧', 'Courtyard Compound Stage · Cantonese Opera', '大院戏台 · 粤剧'),
   tipDrum: L('等金圈缩到鼓边时点击大鼓(或按空格),敲响三下', 'Click the drum (or Space) 3 times as the golden ring meets the rim', '等金圈缩到鼓边嗰阵点大鼓(或者按空格),敲响三下'),
   tipSing: L('按顺序点击唱词(或按空格),跟唱这句粤剧', 'Click each word in order (or press Space) to sing along', '按顺序点唱词(或者按空格),跟唱呢句粤剧'),
   good: L('好拍!', 'Nice beat!', '好拍!'),
@@ -573,11 +573,11 @@ function mountOpera(stage, { setTip, done }) {
 // 4. 兰姨、瑞叔:连续点按搓洗旗袍,再拖熨斗过旗袍褶皱
 // =========================================================================
 const QIPAO_STR = {
-  title: L('瑞记洗熨 · 旗袍', "Rui's Laundry · Cheongsam", '瑞记洗烫 · 旗袍'),
+  title: L('瑞记洗熨 · 旗袍', "Rui’s Tailor & Laundry · Cheongsam", '瑞记洗烫 · 旗袍'),
   tipWash: L('连续点击旗袍(或按空格),把污渍搓洗干净', 'Tap the cheongsam repeatedly (or Space) to scrub it clean', '连续点件旗袍(或者按空格),搓走啲污渍'),
-  tipIron: L('按住拖曳老式炭熨斗,滑过旗袍上的四处褶皱', 'Drag the charcoal iron over all 4 creases to press them flat', '揿住拖个炭烫斗,滑过旗袍上面四处折痕'),
+  tipIron: L('按住拖曳老式炭熨斗,滑过旗袍上的四处褶皱', 'Drag the charcoal iron over all 4 creases on the cheongsam to press them flat', '揿住拖个炭烫斗,滑过旗袍上面四处折痕'),
   washBtn: L('点此搓洗', 'Scrub!', '点呢度搓洗'),
-  washed: L('洗干净啦!接着用炭熨斗熨平', 'Sparkling clean! Now press the creases', '洗干净喇!跟住用炭烫斗烫平'),
+  washed: L('洗干净啦!接着用炭熨斗熨平', 'Sparkling clean! Now press the creases with the charcoal iron', '洗干净喇!跟住用炭烫斗烫平'),
   done: L('平平整整,像新的一样!', 'Smooth and crisp as new!', '平平直直,好似新嘅一样!'),
 };
 
@@ -792,10 +792,10 @@ const HERBS_DATA = [
   { id: 'gc', name: L('甘草', 'Licorice', '甘草'), note: L('调和诸药', 'Harmonises', '调和药性') },
 ];
 const HERBS_STR = {
-  title: L('惠民诊所 · 分药入柜', 'Huimin Clinic · Sort the Herbs', '惠民诊所 · 执药入柜'),
-  tip: L('把下方药材拖进对应名字的药柜抽屉(也可以先点药材再点抽屉)', 'Drag each herb into its matching drawer (or click herb, then drawer)', '将下面药材拖入对应药名嘅柜桶(亦可以先点药材再点柜桶)'),
+  title: L('惠民诊所 · 分药入柜', 'Huimin Clinic · Sort the Herbal Medicine', '惠民诊所 · 执药入柜'),
+  tip: L('把下方药材拖进对应名字的药柜抽屉(也可以先点药材再点抽屉)', 'Drag each herbal medicine into its matching drawer (or click the medicine, then the drawer)', '将下面药材拖入对应药名嘅柜桶(亦可以先点药材再点柜桶)'),
   wrong: L('放错抽屉啦,再看一眼药名~', 'Wrong drawer — check the label!', '放错柜桶喇,再睇清楚个名~'),
-  done: L('四味凉茶药材全都归位啦!', 'All four herbs neatly stored!', '四味凉茶药材全部归位喇!'),
+  done: L('四味凉茶药材全都归位啦!', 'All four herbal medicines for herbal tea neatly stored!', '四味凉茶药材全部归位喇!'),
 };
 
 function mountHerbs(stage, { setTip, done }) {
@@ -952,8 +952,8 @@ const CIGS_ORDERS = [
 const CIGS_STR = {
   title: L('巷口烟仔档', 'The Cigarette Stall', '巷口烟仔档'),
   tip: L('看清客人要哪一盒,点选对应的烟盒递过去', 'Check what the customer asks for and click the matching box', '睇清客人要边盒,点选对应烟盒递过去'),
-  ok: L('多谢老板,慢走!', 'Thank you!', '多谢晒,慢行!'),
-  wrong: L('不是这盒哦,再看一眼客人的话~', 'Not that one — check their request!', '唔系呢盒喎,再睇下客人要边盒~'),
+  ok: L('多谢老板,慢走!', 'Thank you, boss!', '多谢晒,慢行!'),
+  wrong: L('不是这盒哦,再看一眼客人的话~', 'Not that one — check the customer’s request!', '唔系呢盒喎,再睇下客人要边盒~'),
   done: L('三位客人都招呼好啦!', 'All three customers served!', '三位客人都招呼妥当喇!'),
 };
 
@@ -1060,9 +1060,9 @@ function mountCigs(stage, { setTip, done }) {
 // 7. 发仔:按住方向键把黄包车拉到指定点,绕开水坑
 // =========================================================================
 const RICKSHAW_STR = {
-  title: L('太平街拉车仔', 'Pull the Rickshaw', '太平街拉车仔'),
+  title: L('太平街拉车仔', 'Taiping Street · Pull the Rickshaw', '太平街拉车仔'),
   tip: L('按住方向键或 WASD(也可按住下方按钮)把黄包车拉到红旗处,绕开水坑', 'Hold Arrow keys / WASD (or buttons below) to reach the flag and avoid puddles', '揿住方向键或者 WASD(亦可以揿住下面掣)拉车去红旗位,避开水氹'),
-  splash: L('哎呀,差点溅到客人!绕开水坑~', 'Whoa, nearly splashed them! Go around!', '哎呀,争啲溅亲人客!兜开个水氹~'),
+  splash: L('哎呀,差点溅到客人!绕开水坑~', 'Whoa, nearly splashed the customer! Go around the puddle!', '哎呀,争啲溅亲人客!兜开个水氹~'),
   done: L('稳稳当当送到街尾!', 'Safely delivered to the end of the street!', '稳稳阵阵送到街尾喇!'),
 };
 
@@ -1232,7 +1232,7 @@ const CONGEE_STR = {
   tipOrder: L('客人点单啦!点击“接单”开始煮粥', 'A customer is ordering! Click "Take order" to begin', '客人落单喇!点“接单”开始整粥'),
   tipCook: L('把四样配料都舀进粥碗里', 'Click all 4 toppings to scoop them into the bowl', '将四样配料逐样舀入粥碗'),
   tipServe: L('热腾腾的艇仔粥做好了!点粥碗端上桌', 'Piping hot! Click the bowl to serve it', '热辣辣嘅艇仔粥整好喇!点碗粥捧上枱'),
-  orderSay: L('老板,来一碗招牌艇仔粥!', 'One bowl of your signature sampan congee, please!', '老板,唔该一碗招牌艇仔粥!'),
+  orderSay: L('老板,来一碗招牌艇仔粥!', 'Boss, one bowl of your signature sampan congee, please!', '老板,唔该一碗招牌艇仔粥!'),
   takeOrder: L('接单!', 'Take order!', '接单!'),
   serveBtn: L('端上桌', 'Serve the bowl', '捧上枱'),
   servedSay: L('好香呀,真地道!', 'So fragrant and authentic!', '好香呀,真系正宗!'),

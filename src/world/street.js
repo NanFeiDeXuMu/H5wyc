@@ -449,7 +449,7 @@ export function buildStreet(ctx) {
   const south = [
     { x: [-27, -16], floors: 3, bays: 4, color: '#dcbf86', pediment: 'arc', winArch: true, balcony: 2, shutters: '#3f6b52', sign: T('太平茶楼', 'TAIPING TEAHOUSE'), vsign: T('茶', 'TEA'), vsignBg: '#2f5a3a', fit: 'tea', dress: dress.teahouse },
     { x: [-16, -7], floors: 2, bays: 3, color: '#ece6d8', pediment: 'tri', poles: [[0, 0], [0, 2]], sign: T('理发铺', 'BARBERSHOP'), fit: 'barber', spans: [[0, 0.24], [0.76, 1]], dress: dress.barber },
-    { x: [-7, 5], floors: 2, bays: 4, color: '#efdcae', pediment: 'step', shutters: '#7a3a2a', sign: T('麓都', 'LUDU GROCERY'), signBg: '#efe9dc', signFg: '#2a1a12', fit: 'grocery', dress: dress.grocery },
+    { x: [-7, 5], floors: 2, bays: 4, color: '#efdcae', pediment: 'step', shutters: '#7a3a2a', sign: T('麓都', 'LUDU GROCERY STORE'), signBg: '#efe9dc', signFg: '#2a1a12', fit: 'grocery', dress: dress.grocery },
     { x: [5, 15], floors: 2, bays: 3, color: '#b9c9d0', pediment: 'arc', arch: true, balcony: 1, sign: T('祥记布庄', 'FABRIC SHOP'), vsign: T('绸缎', 'SILK'), fit: 'cloth', dress: dress.cloth },
     { x: [15, 27], floors: 3, bays: 4, color: '#bcd0b8', pediment: 'tri', shutters: '#3f6b52', poles: [[1, 1]], sign: T('照相馆', 'PHOTO STUDIO'), fit: 'photo', spans: [[0, 0.42]], dress: dress.photo },
   ];
@@ -479,7 +479,7 @@ export function buildStreet(ctx) {
   solid(8.0, 8.4, -15.8, -7.6);
   // 巷口挂一块指路的木牌:朝街的一面写大院,朝巷子的一面写街名
   add(beam([3, 3.95, -8.3], [8, 3.95, -8.3], 0.08, M.darkWood));
-  add(plaque(2.6, 0.52, { text: T('七十二家大院', 'THE COURTYARD'), bg: '#2a1a12', fg: '#f2d68a', border: '#c99a45', rtl: true }), 5.5, 3.6, -8.26);
+  add(plaque(2.6, 0.52, { text: T('七十二家大院', 'THE SEVENTY-TWO\nTENANTS COURTYARD'), bg: '#2a1a12', fg: '#f2d68a', border: '#c99a45', rtl: true }), 5.5, 3.6, -8.26);
   add(plaque(2.6, 0.52, { text: T('太平街', 'TAIPING STREET'), bg: '#2a1a12', fg: '#f2d68a', border: '#c99a45', rtl: true }), 5.5, 3.6, -8.34, Math.PI);
   // 巷子里:头顶的晾衣竿、墙边的杂物和盆栽
   [[-9.2, ['#e3d9c0', '#3f68b0', '#c8372d']], [-11.4, ['#4f8a5b', '#e3c06a']]].forEach(([z, cols]) => {

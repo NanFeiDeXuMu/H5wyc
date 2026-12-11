@@ -26,7 +26,7 @@ export const QUESTS = {
 
 // 九张收集卡,顺序就是图鉴里的顺序
 export const CARDS = [
-  { id: 'olive', name: L('鸡公榄', 'Rooster Olives', '鸡公榄'), body: P.rooster },
+  { id: 'olive', name: L('鸡公榄', 'Preserved Olive Snack (Jigong Lan)', '鸡公榄'), body: P.rooster },
   {
     id: 'fan', name: L('竹编扇子', 'Bamboo-Woven Fan', '竹织扇'),
     body: L(
@@ -37,7 +37,7 @@ export const CARDS = [
   },
   { id: 'window', name: L('满洲窗', 'Manchu Window', '满洲窗'), body: P.window },
   {
-    id: 'qipao', name: L('旗袍', 'Cheongsam (Qipao)', '旗袍'),
+    id: 'qipao', name: L('旗袍', 'Cheongsam', '旗袍'),
     body: L(
       '旗袍是近代流行的女性服饰,在老广州深受喜爱。剪裁贴合身形,面料多样,民国时期西关女性在节庆、会客常穿,既有大家闺秀的温婉底蕴,又有近代新女性的先锋锋芒。',
       "The cheongsam, a women's garment popular in modern times, was widely favored in old Guangzhou. Tailored to fit the figure and made of a variety of fabrics, it was worn by Xiguan women at festivals and when receiving guests during the Republican era. It embodies both the gentle elegance of a well-bred lady and the pioneering spirit of the modern New Woman.",
@@ -63,7 +63,7 @@ export const CARD_STR = {
   // 集齐九张后的老街印象结语(不超过八十字)
   ending: L(
     '一条老街,七十二家房客。满洲窗的光,鸡公榄的唢呐,艇仔粥的热气,还有一句“得闲饮茶”——岭南的味道,就藏在街坊的日子里。',
-    'One old street, seventy-two tenants. The glow of a Manchu window, the hawker’s suona, steam rising from sampan congee, and a parting “dak haan yam cha”: the taste of Lingnan lives in the neighbours’ everyday days.',
+    'One old street, seventy-two tenants. The glow of a Manchu window, the suona of the street hawker selling preserved olives, steam rising from sampan congee, and a parting “dak haan yam cha”: the taste of Lingnan lives in the neighbours’ everyday days.',
     '一条老街,七十二家房客。满洲窗嘅光,鸡公榄嘅啲打,艇仔粥嘅热气,仲有一句“得闲饮茶”——岭南嘅味道,就收埋喺街坊嘅日子入面。'
   ),
   allDone: L('九张卡片集齐了!', 'All nine cards collected!', '九张卡集齐喇!'),
