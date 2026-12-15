@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<title>岭南街坊 · 终章排版底稿</title>
+<link rel="stylesheet" href="boards.css">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <filter id="ink" x="-10%" y="-10%" width="120%" height="120%">
+   <feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="3" seed="5" result="grain"/>
+   <feDisplacementMap in="SourceGraphic" in2="grain" scale="4" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+   <feTurbulence type="fractalNoise" baseFrequency=".39" numOctaves="3" seed="7"/>
+   <feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 6 0 0 0 -1.8" />
+   <feComposite in="rough" operator="in"/>
+  </filter>
+ </defs>
+</svg>
+<section id="01-album" class="scene album">
+ <div class="dust"></div>
+ <div class="book paper">
+  <div class="spine"></div>
+  <div class="leaf">
+   <div class="eyebrow">岭南文化图鉴</div>
+   <div id="cards"></div>
+  </div>
+  <div class="leaf story">
+   <div class="story-top"><div class="eyebrow">七十二家大院</div></div>
+   <h1>九卡集齐</h1>
+   <div class="ornament"></div>
+   <div class="prose">一条老街，七十二家房客。<br>满洲窗的光，鸡公榄的唢呐，<br>艇仔粥的热气，还有一句“得闲饮茶”<br>——岭南的味道，就藏在街坊的日子里。</div>
+   <div class="stamp old">老街</div>
+   <div class="invite">街坊，来做个岭南文化小测吧！</div>
+   <div class="actions"><span class="btn">再逛一逛</span><span class="btn primary">接受挑战</span></div>
+  </div>
+ </div>
+</section>
+<section id="02-quiz" class="scene quiz">
+ <div class="paper exam">
+  <div class="close"></div>
+  <h2>岭南文化通关挑战</h2>
+  <div id="progress"></div>
+  <div class="quiz-body">
+   <div class="illustration"><div class="caption">满洲窗</div></div>
+   <div class="questions">
+    <h3>满洲窗有哪些主要功能？</h3>
+    <div class="answers">
+     <div><b>A</b>储存食物和物品</div>
+     <div class="chosen"><b>B</b>采光、通风和装饰<i></i></div>
+     <div><b>C</b>收集和储存雨水</div>
+     <div><b>D</b>隔绝室内外声音</div>
+    </div>
+   </div>
+  </div>
+  <div class="foot"><div class="lang"><strong>中文</strong><span>English</span><span>粵語</span></div><span class="btn primary">确认作答</span></div>
+ </div>
+</section>
+<section id="03-finale" class="scene finale">
+ <div class="dust"></div>
+ <div class="heading"><h1>恭喜通关</h1><div class="eyebrow">九卡集齐 · 九题全对</div></div>
+ <div class="letter paper">
+  <div class="rod"></div><div class="rod right"></div>
+  <h2>岭南文化探索者</h2>
+  <div class="translation">Lingnan Culture Explorer</div>
+  <div class="medals"></div>
+  <p>从初来乍到的新街坊，到熟悉岭南文化的老街坊，<br>你已经完成了属于自己的岭南文化之旅。</p>
+  <div class="farewell">得闲饮茶，下次再见！</div>
+  <div class="stamp final-stamp">通关</div>
+ </div>
+ <div class="actions"><span class="btn">返回老街</span><span class="btn primary">查看纪念证书</span></div>
+</section>
+<section id="04-certificate" class="certificate">
+ <div class="eyebrow">岭南街坊</div>
+ <div class="vista"></div>
+ <h1>岭南文化探索者</h1>
+ <div class="translation">Lingnan Culture Explorer</div>
+ <div class="recipient"><span>小满</span></div>
+ <div class="cert-line">九卡集齐 · 九题全对</div>
+ <div class="cert-en">All nine cards collected · All nine answers correct</div>
+ <div class="medals"></div>
+ <div class="farewell">得闲饮茶，下次再见！</div>
+ <div class="en">Let’s have tea again sometime!</div>
+ <div class="stamp cert-stamp">通关</div>
+ <time>2026.12.15</time>
+</section>
+<script>
+const items=['olive','fan','window','qipao','tea','rickshaw','congee','opera','cigar'];
+const titles=['鸡公榄','竹编扇子','满洲窗','旗袍','广东凉茶','人力车文化','艇仔粥','粤剧','雪茄'];
+const icons=window.cardIcons||{};
+const byId = id=>document.getElementById(id);
+byId('cards').innerHTML=items.map((id,i)=>'<div class="card"><div><img alt="" src="../../assets/cards/'+id+'.jpg"></div><span>'+titles[i]+'</span></div>').join('');
+byId('progress').innerHTML=Array.from('壹贰叁肆伍陆柒捌玖',(n,i)=>'<span class="'+(i<2?'done':i===2?'active':'')+'">'+n+'</span>').join('');
+for (const el of document.querySelectorAll('.medals')) el.innerHTML=items.map((key,i)=>'<div>'+(icons[key]||titles[i])+'</div>').join('');
+for (const el of document.querySelectorAll('.dust')) {
+ let seed=119;
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+ for (let i=0;i<185;i++) {
+  const s= 1+rand()**3*6;
+  const dot=document.createElement('i');
+  dot.style.cssText='left:'+rand()*100+'%;top:'+rand()*100+'%;width:'+s+'px;opacity:'+(rand()*.7+.24)+';transform: rotate('+rand()*180+'deg)';
+  el.appendChild(dot);
+ }
+}
+</script>
+</html>

@@ -1,6 +1,7 @@
 # 依赖、构建结果、下载缓存
 node_modules/
 dist/
+release/
 .cache/
 
 # 本机工具的配置

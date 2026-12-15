@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>岭南街坊 · 终章效果稿</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; color:#efd8a5; background:#0d1c22; font:16px/1.4 'Microsoft YaHei',sans-serif }
+main { display:grid; height:100vh; height:100dvh; grid-template-rows:auto minmax(0,1fr) auto; gap:12px; padding:14px 2vw }
+header, nav { display:flex; justify-content:center;align-items:center;gap:clamp(8px,2vw,40px) }
+header { color:#ead5a6; font:22px KaiTi,serif; letter-spacing:3px }
+nav { flex-wrap:wrap; }
+button,a { color:inherit;background:none;text-decoration:none; border:none;cursor:pointer;font:inherit; }
+button { border-bottom:2px solid transparent;padding:6px 0 8px }
+button[aria-current=true] { color:#fff7dd; border-color:#e3b36c }
+a { display:block; min-height:0; cursor:zoom-in }
+img { display:block; width:100%;height:100%;object-fit:contain }
+@media(max-width:610px) {nav {font-size:14px}header{font-size:18px}main{gap:5px;padding:8px 1vw}}
+@media(max-height:540px) {header{display:none}main{grid-template-rows:minmax(0,1fr) auto;gap:3px;padding:4px}nav{font-size:14px}}
+</style>
+<main>
+ <header>岭南街坊 · 终章效果稿</header>
+ <a href="01-album.png" target="_blank" rel="noopener" title="打开原尺寸图片"><img src="01-album.png" alt="九卡集齐"></a>
+ <nav aria-label="切换效果稿">
+  <button data-src="01-album.png">九卡集齐</button>
+  <button data-src="02-quiz.png">文化小测</button>
+  <button data-src="03-finale.png">满分通关</button>
+  <button data-src="04-certificate.png">纪念证书</button>
+ </nav>
+</main>
+<script>
+const pages=Array.from(document.querySelectorAll('button'));
+const img=document.querySelector('img');
+let current=0;
+function show(i){
+ current=(i+pages.length)%pages.length;
+ const btn=pages[current];
+ img.src=img.parentElement.href=btn.dataset.src;
+ img.alt=btn.textContent;
+ pages.forEach((b,j)=>b.setAttribute('aria-current',j===current?'true':'false'));
+}
+pages.forEach((b,i)=>b.onclick=()=>show(i));
+document.onkeydown=e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft') show(current+(e.key==='ArrowRight'?1:-1));
+};
+show(0);
+</script>
+</html>

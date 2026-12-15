@@ -9,8 +9,9 @@ import { createNPCs, createMarkers } from './npc.js';
 import { ui } from './ui.js';
 import { POIS, STR } from './data.js';
 import { NPCS } from './npcs.js';
-import { QUESTS, CARDS, CARD_STR } from './cards.js';
+import { QUESTS, CARDS } from './cards.js';
 import { getLang, setLang, onLang } from './i18n.js';
+import { createFinale } from './finale.js';
 import { loadSave, writeSave, clearSave } from './save.js';
 import { loadAssets } from './assets.js';
 import { bgm } from './sfx.js';
@@ -19,6 +20,7 @@ const stage = document.getElementById('stage');
 const canvas = document.getElementById('view');
 
 const saved = loadSave();
+const ending = saved.ending || {};
 if (saved.lang) setLang(saved.lang);
 
 let renderer;
@@ -98,7 +100,7 @@ function save() {
   dirty = false;
   writeSave({
     v: 3, lang: getLang(), introSeen: true, bgm: bgm.enabled,
-    met: [...met], seen: [...seen], done: [...done], cards: [...cards],
+    ending, met: [...met], seen: [...seen], done: [...done], cards: [...cards],
     pos: [+player.x.toFixed(2), +player.z.toFixed(2)], yaw: +player.yaw.toFixed(3),
   });
 }
@@ -129,6 +131,7 @@ function quickTravel() {
 
 // ---- 界面 ----
 bgm.init(saved.bgm !== false);
+ui.finale = createFinale(ending, save);
 ui.init({
   onReset() {
     introDone = false; // 之后不再写档
@@ -209,7 +212,7 @@ function finishQuest(npc) {
         },
         onAllDone() {
           finishTalk(npc);
-          if (cards.size === CARDS.length) ui.toast(CARD_STR.allDone);
+          if (CARDS.every(c => cards.has(c.id))) ui.finale.show(true);
         },
       });
     },
@@ -399,6 +402,7 @@ fit();
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
+  if (ui.finale?.open) return;
   const t = clock.elapsedTime;
   player.update(dt);
   if (!player.flying) updateArea();

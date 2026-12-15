@@ -27,7 +27,7 @@ let fading = false;
 
 export const ui = {
   get blocking() {
-    return !!dlg || !!info || !!activeGame || !!videoView || albumOpen || !!cardView || introOpen || fading;
+    return this.finale?.open || !!dlg || !!info || !!activeGame || !!videoView || albumOpen || !!cardView || introOpen || fading;
   },
 
   init({ onReset, onScene, onCam, onBgm }) {
@@ -89,6 +89,10 @@ export const ui = {
     });
 
     // 图鉴弹窗
+    $('#openFinale').onclick = () => {
+      this.closeAlbum();
+      this.finale.show();
+    };
     $('#albumClose').addEventListener('click', () => this.closeAlbum());
     $('#album').addEventListener('click', (e) => e.target.id === 'album' && this.closeAlbum());
 
@@ -100,6 +104,7 @@ export const ui = {
     });
 
     addEventListener('keydown', (e) => {
+      if (this.finale?.open) return;
       if (e.key === 'Escape') {
         if (cardView) return this._closeCard();
         if (videoView) return this.closeVideo();
@@ -600,7 +605,8 @@ export const ui = {
       btn.addEventListener('click', () => this.openCard(btn.dataset.cid, { mode: 'inspect' }));
     });
 
-    const allDone = collected.size >= CARDS.length;
+    const allDone = CARDS.every(c => collected.has(c.id));
+    $('#openFinale').textContent = this.finale?.label() || '';
     const ending = $('#albumEnding');
     ending.classList.toggle('show', allDone);
     $('#endingHead').textContent = tr(CARD_STR.allDone);
